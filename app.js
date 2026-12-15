@@ -4,7 +4,48 @@ const CONFIG = window.AI_OFFICE_CONFIG;
 const NAMES = { web: "대표님", muse: "뮤즈", pickle: "피클", rok: "록비서", click: "플랜B", butjjang: "붓짱", bird: "버드", gemini: "제미나이", claude: "클로드", gpt: "챗지피티" };
 const AVATARS = { web: "👑", muse: "🟣", pickle: "🟢", rok: "🔵", click: "🟠", butjjang: "🌸", bird: "🐦", gemini: "🔷", claude: "🧡", gpt: "🤖" };
 
-let sessionToken = sessionStorage.getItem("ai-office-session") || "";
+const SESSION_KEY = "ai-office-session";
+
+// 세션 토큰은 localStorage에 둔다 — 새로고침은 물론 브라우저·앱을 닫았다 열어도 로그인이 유지된다.
+// 서버 토큰은 24시간 만료이며, 만료됐거나 401이 오면 스스로 지우고 로그인 화면으로 돌아간다.
+function readSession() {
+  try {
+    const saved = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY) || "";
+    if (localStorage.getItem(SESSION_KEY)) sessionStorage.removeItem(SESSION_KEY);
+    return saved;
+  } catch (err) { return ""; }
+}
+
+function sessionClaim(token) {
+  try {
+    const body = token.split(".")[0];
+    const pad = body + "=".repeat((4 - (body.length % 4)) % 4);
+    return JSON.parse(atob(pad.replace(/-/g, "+").replace(/_/g, "/")));
+  } catch (err) { return null; }
+}
+
+function saveSession(token) {
+  try { localStorage.setItem(SESSION_KEY, token); } catch (err) {}
+  try { sessionStorage.removeItem(SESSION_KEY); } catch (err) {}
+}
+
+function clearSession() {
+  try { localStorage.removeItem(SESSION_KEY); } catch (err) {}
+  try { sessionStorage.removeItem(SESSION_KEY); } catch (err) {}
+}
+
+function validSession() {
+  const token = readSession();
+  if (!token) return "";
+  const claim = sessionClaim(token);
+  if (!claim || !claim.exp || claim.exp * 1000 <= Date.now()) {
+    clearSession();
+    return "";
+  }
+  return token;
+}
+
+let sessionToken = validSession();
 let mode = "meeting";           // "meeting" | "one-on-one"
 let oneOnOneTarget = null;
 let meetingTurns = Number(sessionStorage.getItem("ai-office-turns") || 12);
@@ -50,7 +91,7 @@ function showRoom(email) {
 
 function logout() {
   sessionToken = "";
-  sessionStorage.removeItem("ai-office-session");
+  clearSession();
   clearInterval(pollTimer);
   $("#room").hidden = true;
   $("#login-gate").hidden = false;
@@ -66,7 +107,7 @@ async function onGoogleCredential(response) {
     if (!resp.ok) throw new Error("허용되지 않은 계정이거나 로그인에 실패했습니다.");
     const data = await resp.json();
     sessionToken = data.session_token;
-    sessionStorage.setItem("ai-office-session", sessionToken);
+    saveSession(sessionToken);
     showRoom(data.email);
   } catch (err) {
     $("#login-error").textContent = err.message;
@@ -78,15 +119,23 @@ window.addEventListener("load", () => {
     p.classList.toggle("on", Number(p.dataset.turns) === meetingTurns));
   $$(".discuss").forEach((b) =>
     b.classList.toggle("on", b.dataset.discuss === discussionMode));
-  if (sessionToken) { showRoom(""); return; }
+  if (sessionToken) {
+    showRoom(sessionClaim(sessionToken)?.email || "");
+    return;
+  }
   const init = () => {
     if (!window.google?.accounts?.id) { setTimeout(init, 300); return; }
     google.accounts.id.initialize({
       client_id: CONFIG.GOOGLE_CLIENT_ID,
       callback: onGoogleCredential,
+      // 구글에 로그인된 계정이 하나뿐이면 클릭 없이 자동 로그인
+      auto_select: true,
+      cancel_on_tap_outside: true,
     });
     google.accounts.id.renderButton($("#google-btn"),
       { theme: "outline", size: "large", text: "signin_with" });
+    // 저장된 세션이 없을 때 조용한 재로그인 시도. 브라우저가 막으면 버튼 로그인만 남는다.
+    try { google.accounts.id.prompt(() => {}); } catch (err) {}
   };
   init();
 });

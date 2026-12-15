@@ -437,24 +437,6 @@ button.tool:disabled { opacity: .45; cursor: default; }
   .attach-image { max-height: 240px; }
 }
 
-/* 제작자 크레딧 */
-#creator-credit, .creator-credit-gate {
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  padding: 6px 12px; font-size: 12.5px; color: var(--muted); flex: none;
-}
-#creator-credit { border-top: 1px solid var(--line); background: var(--cream); }
-.creator-credit-gate { margin-top: 28px; }
-#creator-credit img, .creator-credit-gate img {
-  width: 28px; height: 28px; border-radius: 50%; object-fit: cover;
-  border: 2px solid var(--lime);
-}
-#creator-credit strong, .creator-credit-gate strong { color: var(--navy); font-weight: 800; }
-#creator-credit a, .creator-credit-gate a {
-  color: var(--navy); font-weight: 700; text-decoration: none;
-  background: var(--lime); border-radius: 999px; padding: 2px 10px;
-}
-#creator-credit a:hover, .creator-credit-gate a:hover { background: var(--lime-deep); }
-
 /* 제목 앞 피클·뮤즈(졸리)·그록봇 로고 */
 h1 .title-logos { display: inline-flex; align-items: center; gap: 4px; vertical-align: -6px; margin-right: 2px; }
 h1 .title-logos img { width: 26px; height: 26px; display: block; }
