@@ -140,7 +140,12 @@ window.addEventListener("load", () => {
   init();
 });
 
-$("#logout").addEventListener("click", logout);
+$("#logout").addEventListener("click", () => {
+  // 직접 로그아웃한 경우엔 구글 자동 선택도 꺼서 바로 다시 로그인되지 않게 한다.
+  // (다음에 로그인 버튼으로 들어오면 다시 켜진다)
+  try { window.google?.accounts?.id?.disableAutoSelect(); } catch (err) {}
+  logout();
+});
 
 // ------------------------------------------------------------------ 컨트롤
 
