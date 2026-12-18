@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <title>AI 비서실 데모</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=20261218a">
+<link rel="stylesheet" href="style.css?v=20261218b">
 </head>
 <body>
 
@@ -29,7 +29,7 @@
         <div class="brief-body" id="brief-today">
           <ul>
             <li>대표님: 블로그 주제 회의 (오전)</li>
-            <li>뮤즈: 주제 후보 5개 정리</li>
+            <li>똑똑이: 주제 후보 5개 정리</li>
           </ul>
         </div>
       </div>
@@ -43,7 +43,7 @@
         <h2>💬 진행 중 회의·대기</h2>
         <div class="brief-body" id="brief-active">
           <ul>
-            <li>자유 토론 (뮤즈 · 피클 · 록비서) 발언 3/12 — 이번 주 블로그 주제 정하자</li>
+            <li>자유 토론 (똑똑이 · 윙 · 록비서) 발언 3/12 — 이번 주 블로그 주제 정하자</li>
           </ul>
         </div>
       </div>
@@ -88,7 +88,7 @@
         <h2>👤 담당자</h2>
         <div class="concl-body" id="concl-owners">
           <ul>
-            <li>주제 캘린더 — 뮤즈</li>
+            <li>주제 캘린더 — 똑똑이</li>
             <li>성과 표 — 록비서</li>
           </ul>
         </div>
@@ -106,11 +106,11 @@
   <section id="controls">
     <div class="row" id="participant-row" aria-label="참가 비서 선택">
       <span class="label">참가</span>
-      <button type="button" class="toggle muse on" data-agent="muse">뮤즈</button>
-      <button type="button" class="toggle pickle on" data-agent="pickle">피클</button>
+      <button type="button" class="toggle muse on" data-agent="muse">똑똑이</button>
+      <button type="button" class="toggle pickle on" data-agent="pickle">윙</button>
       <button type="button" class="toggle rok on" data-agent="rok">록비서</button>
-      <button type="button" class="toggle click" data-agent="click">플랜B</button>
-      <button type="button" class="toggle butjjang on" data-agent="butjjang">뮤즈2</button>
+      <button type="button" class="toggle click" data-agent="click">플랜비</button>
+      <button type="button" class="toggle butjjang on" data-agent="butjjang">똑순이</button>
       <button type="button" class="toggle bird on" data-agent="bird">버드</button>
       <button type="button" class="toggle gemini" data-agent="gemini">제미나이</button>
       <button type="button" class="toggle claude" data-agent="claude">클로드</button>
@@ -119,11 +119,11 @@
     <div class="row" aria-label="대화 방식">
       <span class="label">방식</span>
       <button type="button" id="mode-meeting" class="mode on">🤝 전체 회의</button>
-      <button type="button" class="mode one-on-one" data-agent="muse">뮤즈 1:1</button>
-      <button type="button" class="mode one-on-one" data-agent="pickle">피클 1:1</button>
+      <button type="button" class="mode one-on-one" data-agent="muse">똑똑이 1:1</button>
+      <button type="button" class="mode one-on-one" data-agent="pickle">윙 1:1</button>
       <button type="button" class="mode one-on-one" data-agent="rok">록비서 1:1</button>
-      <button type="button" class="mode one-on-one" data-agent="click">플랜B 1:1</button>
-      <button type="button" class="mode one-on-one" data-agent="butjjang">뮤즈2 1:1</button>
+      <button type="button" class="mode one-on-one" data-agent="click">플랜비 1:1</button>
+      <button type="button" class="mode one-on-one" data-agent="butjjang">똑순이 1:1</button>
       <button type="button" class="mode one-on-one" data-agent="bird">버드 1:1</button>
       <button type="button" class="mode one-on-one" data-agent="gemini">제미나이 1:1</button>
       <button type="button" class="mode one-on-one" data-agent="claude">클로드 1:1</button>
@@ -159,20 +159,20 @@
       <div class="bubble">이번 주 블로그 주제 정하자</div>
     </div></div>
     <div class="msg muse"><div>
-      <div class="meta">🟣 뮤즈<span class="badge">발언 1/12</span></div>
+      <div class="meta">🟣 똑똑이<span class="badge">발언 1/12</span></div>
       <div class="bubble">검색 유입이 잘 되는 주제로 가면 좋겠어요. 결론 후보: 생활 정보 중심으로 5개 뽑기.</div>
     </div></div>
     <div class="msg pickle"><div>
-      <div class="meta">🟢 피클<span class="badge">발언 2/12</span></div>
+      <div class="meta">🟢 윙<span class="badge">발언 2/12</span></div>
       <div class="bubble">지난주 데이터 보면 생활 정보가 강했어요. 여기에 후기 2편을 섞으면 균형이 맞아요.</div>
     </div></div>
     <div class="msg rok"><div>
       <div class="meta">🔵 록비서<span class="badge">발언 3/12</span></div>
-      <div class="bubble">결론 후보: 생활 정보 3편, 후기 2편으로 가시죠. <mark class="mention">@뮤즈</mark> 주제 캘린더 맡아 주세요.</div>
+      <div class="bubble">결론 후보: 생활 정보 3편, 후기 2편으로 가시죠. <mark class="mention">@똑똑이</mark> 주제 캘린더 맡아 주세요.</div>
     </div></div>
-    <div class="pass-line">플랜B 패스</div>
+    <div class="pass-line">플랜비 패스</div>
   </main>
-  <p id="status-line">💬 자유 토론 (뮤즈 · 피클 · 록비서, 발언 3/12) — 발언 큐: ✋ 피클 → ✋ 뮤즈</p>
+  <p id="status-line">💬 자유 토론 (똑똑이 · 윙 · 록비서, 발언 3/12) — 발언 큐: ✋ 윙 → ✋ 똑똑이</p>
 
   <form id="composer">
     <button type="button" id="attach-btn" title="파일·사진·영상 첨부 (사진 10MB · 영상 50MB · 파일 20MB)">📎</button>

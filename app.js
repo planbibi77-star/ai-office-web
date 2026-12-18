@@ -1,7 +1,7 @@
 "use strict";
 
 const CONFIG = window.AI_OFFICE_CONFIG;
-const NAMES = { web: "대표님", muse: "뮤즈", pickle: "피클", rok: "록비서", click: "플랜B", butjjang: "뮤즈2", bird: "버드", gemini: "제미나이", claude: "클로드", gpt: "챗지피티" };
+const NAMES = { web: "대표님", muse: "똑똑이", pickle: "윙", rok: "록비서", click: "플랜비", butjjang: "똑순이", bird: "버드", gemini: "제미나이", claude: "클로드", gpt: "챗지피티" };
 const AVATARS = { web: "👑", muse: "🟣", pickle: "🟢", rok: "🔵", click: "🟠", butjjang: "💜", bird: "🐦", gemini: "🔷", claude: "🧡", gpt: "🤖" };
 
 const SESSION_KEY = "ai-office-session";
@@ -351,7 +351,10 @@ function passBadge(source) {
 
 function highlightMentions(text) {
   const esc = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  return esc.replace(/@(뮤즈2|뮤즈|피클|록비서|클릭|붓짱|버드|제미나이|클로드|챗지피티|muse|pickle|rok|click|butjjang|bird|gemini|claude|gpt|chatgpt)\b/gi,
+  // 이름 뒤 \b는 한글에서 경계가 잡히지 않아(@뮤즈 다음이 공백·조사) 하이라이트가 되지 않았다.
+  // 이름 뒤에 영문·숫자가 이어질 때만 제외하는 lookahead로 바꿔 한글 이름도 강조된다.
+  // 옛 이름(뮤즈·피클·플랜B·뮤즈2·붓짱·클릭)은 지난 메시지 호환용으로 함께 남긴다.
+  return esc.replace(/@(똑똑이|똑순이|플랜비|플랜B|윙|뮤즈2|뮤즈|피클|록비서|클릭|붓짱|버드|제미나이|클로드|챗지피티|muse|pickle|rok|click|butjjang|bird|gemini|claude|gpt|chatgpt)(?![A-Za-z0-9_])/gi,
     '<mark class="mention">@$1</mark>');
 }
 
@@ -760,7 +763,7 @@ function summaryCard(item) {
   title.className = "summary-title";
   title.textContent = item.reply
     ? `📝 대화 요약 · ${fmtTime(item.replied_at)}`
-    : "📝 요약 준비 중… 뮤즈가 정리하고 있어요";
+    : "📝 요약 준비 중… 똑똑이가 정리하고 있어요";
   card.appendChild(title);
   if (item.reply) {
     const body = document.createElement("div");
@@ -790,7 +793,7 @@ $("#summarize-btn").addEventListener("click", async () => {
     const data = await api("/api/chat/summarize", { method: "POST", body: "{}" });
     setStatus(data.duplicate
       ? "이미 요약을 준비 중이에요."
-      : "뮤즈에게 요약을 요청했어요. 잠시만 기다려주세요.");
+      : "똑똑이에게 요약을 요청했어요. 잠시만 기다려주세요.");
     refreshFeed();
   } catch (err) { setStatus(err.message); }
 });
