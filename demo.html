@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <title>AI 비서실 데모</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=20261220b">
+<link rel="stylesheet" href="style.css?v=20261220c">
 </head>
 <body>
 <div class="app-backdrop" aria-hidden="true"></div>
@@ -42,23 +42,38 @@
       </div>
       <div class="roster-item muse" data-agent="muse">
         <span class="avatar muse">똑</span>
-        <div class="roster-info"><strong>똑똑이</strong><small>리서치 · 요약</small></div>
+        <div class="roster-info"><strong>똑똑이<span class="alias">(뮤즈1)</span></strong><small>리서치 · 요약</small></div>
         <span class="roster-status" data-status="meeting"><i class="dot"></i><span>회의 참여 중</span></span>
       </div>
       <div class="roster-item click" data-agent="click">
         <span class="avatar click">플</span>
-        <div class="roster-info"><strong>플랜비</strong><small>기획 · 조율</small></div>
+        <div class="roster-info"><strong>플랜비<span class="alias">(피클2)</span></strong><small>기획 · 조율</small></div>
         <span class="roster-status" data-status="claim"><i class="dot"></i><span>손들기 1번째</span></span>
       </div>
       <div class="roster-item butjjang" data-agent="butjjang">
         <span class="avatar butjjang">순</span>
-        <div class="roster-info"><strong>똑순이</strong><small>SNS · 창작</small></div>
+        <div class="roster-info"><strong>똑순이<span class="alias">(뮤즈2)</span></strong><small>SNS · 창작</small></div>
         <span class="roster-status" data-status="pending"><i class="dot"></i><span>응답 준비 중</span></span>
       </div>
       <div class="roster-item bird" data-agent="bird">
         <span class="avatar bird">버</span>
         <div class="roster-info"><strong>버드</strong><small>신입 보조</small></div>
         <span class="roster-status" data-status="idle"><i class="dot"></i><span>대기</span></span>
+      </div>
+    </div>
+    <div class="roster-upcoming" aria-label="추후 연결 예정 비서">
+      <span class="roster-upcoming-label">추후 연결</span>
+      <div class="roster-item standby gemini" data-agent="gemini">
+        <span class="avatar gemini">제</span>
+        <div class="roster-info"><strong>제미나이</strong><span class="standby-note">추후 연결</span></div>
+      </div>
+      <div class="roster-item standby gpt" data-agent="gpt">
+        <span class="avatar gpt">지</span>
+        <div class="roster-info"><strong>지피티</strong><span class="standby-note">추후 연결</span></div>
+      </div>
+      <div class="roster-item standby codex" data-agent="codex">
+        <span class="avatar codex">코</span>
+        <div class="roster-info"><strong>코덱스</strong><span class="standby-note">추후 연결</span></div>
       </div>
     </div>
   </section>
@@ -75,7 +90,7 @@
             <div class="brief-body" id="brief-today">
               <ul>
                 <li>대표님: 블로그 주제 회의 (오전)</li>
-                <li>똑똑이: 주제 후보 5개 정리</li>
+                <li>똑똑이(뮤즈1): 주제 후보 5개 정리</li>
               </ul>
             </div>
           </div>
@@ -89,7 +104,7 @@
             <h2>💬 진행 중 회의·대기</h2>
             <div class="brief-body" id="brief-active">
               <ul>
-                <li>자유 토론 (윙 · 똑똑이 · 플랜비 · 똑순이 · 버드) 발언 3/12 — 이번 주 블로그 주제 정하자</li>
+                <li>자유 토론 (윙 · 똑똑이(뮤즈1) · 플랜비(피클2) · 똑순이(뮤즈2) · 버드) 발언 3/12 — 이번 주 블로그 주제 정하자</li>
               </ul>
             </div>
           </div>
@@ -134,8 +149,8 @@
             <h2>👤 담당자</h2>
             <div class="concl-body" id="concl-owners">
               <ul>
-                <li>주제 캘린더 — 똑똑이</li>
-                <li>카드뉴스 초안 — 똑순이</li>
+                <li>주제 캘린더 — 똑똑이(뮤즈1)</li>
+                <li>카드뉴스 초안 — 똑순이(뮤즈2)</li>
               </ul>
             </div>
           </div>
@@ -190,19 +205,27 @@
         <div class="row" id="participant-row" aria-label="참가 비서 선택">
           <span class="label">참가</span>
           <button type="button" class="toggle pickle on" data-agent="pickle"><span class="toggle-avatar">윙</span>윙</button>
-          <button type="button" class="toggle muse on" data-agent="muse"><span class="toggle-avatar">똑</span>똑똑이</button>
-          <button type="button" class="toggle click on" data-agent="click"><span class="toggle-avatar">플</span>플랜비</button>
-          <button type="button" class="toggle butjjang on" data-agent="butjjang"><span class="toggle-avatar">순</span>똑순이</button>
+          <button type="button" class="toggle muse on" data-agent="muse"><span class="toggle-avatar">똑</span>똑똑이(뮤즈1)</button>
+          <button type="button" class="toggle click on" data-agent="click"><span class="toggle-avatar">플</span>플랜비(피클2)</button>
+          <button type="button" class="toggle butjjang on" data-agent="butjjang"><span class="toggle-avatar">순</span>똑순이(뮤즈2)</button>
           <button type="button" class="toggle bird on" data-agent="bird"><span class="toggle-avatar">버</span>버드</button>
+          <span class="row-sep" aria-hidden="true"></span>
+          <button type="button" class="toggle gemini standby" data-agent="gemini" title="추후 연결 예정 — 켜서 회의에 부를 수 있어요"><span class="toggle-avatar">제</span>제미나이</button>
+          <button type="button" class="toggle gpt standby" data-agent="gpt" title="추후 연결 예정 — 켜서 회의에 부를 수 있어요"><span class="toggle-avatar">지</span>지피티</button>
+          <button type="button" class="toggle codex standby" data-agent="codex" title="추후 연결 예정 — 켜서 회의에 부를 수 있어요"><span class="toggle-avatar">코</span>코덱스</button>
         </div>
         <div class="row" id="mode-row" aria-label="대화 방식">
           <span class="label">방식</span>
           <button type="button" id="mode-meeting" class="mode on">🤝 전체 회의</button>
           <button type="button" class="mode one-on-one" data-agent="pickle">윙 1:1</button>
-          <button type="button" class="mode one-on-one" data-agent="muse">똑똑이 1:1</button>
-          <button type="button" class="mode one-on-one" data-agent="click">플랜비 1:1</button>
-          <button type="button" class="mode one-on-one" data-agent="butjjang">똑순이 1:1</button>
+          <button type="button" class="mode one-on-one" data-agent="muse">똑똑이(뮤즈1) 1:1</button>
+          <button type="button" class="mode one-on-one" data-agent="click">플랜비(피클2) 1:1</button>
+          <button type="button" class="mode one-on-one" data-agent="butjjang">똑순이(뮤즈2) 1:1</button>
           <button type="button" class="mode one-on-one" data-agent="bird">버드 1:1</button>
+          <span class="row-sep" aria-hidden="true"></span>
+          <button type="button" class="mode one-on-one standby" data-agent="gemini" title="추후 연결 예정">제미나이 1:1</button>
+          <button type="button" class="mode one-on-one standby" data-agent="gpt" title="추후 연결 예정">지피티 1:1</button>
+          <button type="button" class="mode one-on-one standby" data-agent="codex" title="추후 연결 예정">코덱스 1:1</button>
         </div>
         <div class="row" id="discussion-row" aria-label="회의 방식">
           <span class="label">토론</span>
@@ -233,9 +256,9 @@
           <span class="meeting-chip" id="meeting-mode" data-mode="free">자유 토론</span>
           <div class="meeting-participants" id="meeting-participants">
             <span class="mp-chip pickle"><span class="mp-avatar">윙</span><span>윙</span></span>
-            <span class="mp-chip muse"><span class="mp-avatar">똑</span><span>똑똑이</span></span>
-            <span class="mp-chip click"><span class="mp-avatar">플</span><span>플랜비</span></span>
-            <span class="mp-chip butjjang"><span class="mp-avatar">순</span><span>똑순이</span></span>
+            <span class="mp-chip muse"><span class="mp-avatar">똑</span><span>똑똑이(뮤즈1)</span></span>
+            <span class="mp-chip click"><span class="mp-avatar">플</span><span>플랜비(피클2)</span></span>
+            <span class="mp-chip butjjang"><span class="mp-avatar">순</span><span>똑순이(뮤즈2)</span></span>
             <span class="mp-chip bird"><span class="mp-avatar">버</span><span>버드</span></span>
           </div>
           <span class="meeting-count" id="meeting-count">발언 3/12</span>
@@ -243,8 +266,8 @@
         <div class="meeting-progress"><div class="meeting-progress-fill" id="meeting-progress-fill" style="width:25%"></div></div>
         <p class="meeting-topic" id="meeting-topic">이번 주 블로그 주제 정하자</p>
         <div class="meeting-state" id="meeting-state">
-          <span class="state-chip claim">✋ 1 플랜비</span>
-          <span class="state-chip mention">@똑순이 지목</span>
+          <span class="state-chip claim">✋ 1 플랜비(피클2)</span>
+          <span class="state-chip mention">@똑순이(뮤즈2) 지목</span>
         </div>
       </section>
 
@@ -259,7 +282,7 @@
         <div class="msg muse">
           <span class="avatar muse">똑</span>
           <div class="msg-body">
-            <div class="meta"><span class="name">똑똑이</span><span class="role">리서치·요약</span><span class="time">09:11</span><span class="badge">발언 1/12</span></div>
+            <div class="meta"><span class="name">똑똑이(뮤즈1)</span><span class="role">리서치·요약</span><span class="time">09:11</span><span class="badge">발언 1/12</span></div>
             <div class="bubble">검색 유입이 잘 되는 주제로 가면 좋겠어요. 결론 후보: 생활 정보 중심으로 5개 뽑기.</div>
           </div>
         </div>
@@ -268,7 +291,7 @@
           <div class="msg-body">
             <div class="meta"><span class="name">윙</span><span class="role">총괄·실행</span><span class="time">09:12</span><span class="badge">발언 2/12</span></div>
             <div class="bubble">
-              <span class="reply-quote"><strong>↩ 똑똑이에게 답글</strong><span>검색 유입이 잘 되는 주제로 가면 좋겠어요. 결론 후보: 생활 정보 중심으로 5개 뽑기.</span></span>
+              <span class="reply-quote"><strong>↩ 똑똑이(뮤즈1)에게 답글</strong><span>검색 유입이 잘 되는 주제로 가면 좋겠어요. 결론 후보: 생활 정보 중심으로 5개 뽑기.</span></span>
               지난주 데이터 보면 생활 정보가 강했어요. 여기에 후기 2편을 섞으면 균형이 맞아요. <mark class="mention">@똑순이</mark> SNS 카드뉴스도 같이 뽑아줘.
             </div>
           </div>
@@ -276,7 +299,7 @@
         <div class="msg click">
           <span class="avatar click">플</span>
           <div class="msg-body">
-            <div class="meta"><span class="name">플랜비</span><span class="role">기획·조율</span><span class="time">09:13</span><span class="badge">발언 3/12</span></div>
+            <div class="meta"><span class="name">플랜비(피클2)</span><span class="role">기획·조율</span><span class="time">09:13</span><span class="badge">발언 3/12</span></div>
             <div class="bubble">
               일정은 이렇게 잡으면 됩니다 — 월 초안, 수 검수, 금 발행. 결론 후보: 생활 정보 3편 + 후기 2편.
               <div class="attachments">
@@ -301,7 +324,7 @@
       <p id="status-line"></p>
 
       <div id="reply-bar">
-        <span id="reply-bar-text">↩ 똑똑이: 검색 유입이 잘 되는 주제로 가면 좋겠어요…</span>
+        <span id="reply-bar-text">↩ 똑똑이(뮤즈1): 검색 유입이 잘 되는 주제로 가면 좋겠어요…</span>
         <button type="button" id="reply-cancel">✕ 답글 취소</button>
       </div>
 
@@ -312,11 +335,15 @@
       <form id="composer">
         <div id="mention-chips" aria-label="빠른 멘션">
           <span class="mention-label">@</span>
-          <button type="button" class="mention-chip pickle" data-mention="윙">윙</button>
-          <button type="button" class="mention-chip muse" data-mention="똑똑이">똑똑이</button>
-          <button type="button" class="mention-chip click" data-mention="플랜비">플랜비</button>
-          <button type="button" class="mention-chip butjjang" data-mention="똑순이">똑순이</button>
-          <button type="button" class="mention-chip bird" data-mention="버드">버드</button>
+          <button type="button" class="mention-chip pickle" data-mention="윙" title="@윙 (피클)">윙</button>
+          <button type="button" class="mention-chip muse" data-mention="똑똑이" title="@똑똑이 · @뮤즈1">똑똑이(뮤즈1)</button>
+          <button type="button" class="mention-chip click" data-mention="플랜비" title="@플랜비 · @피클2">플랜비(피클2)</button>
+          <button type="button" class="mention-chip butjjang" data-mention="똑순이" title="@똑순이 · @뮤즈2">똑순이(뮤즈2)</button>
+          <button type="button" class="mention-chip bird" data-mention="버드" title="@버드">버드</button>
+          <span class="chip-sep" aria-hidden="true"></span>
+          <button type="button" class="mention-chip gemini standby" data-mention="제미나이" title="추후 연결 예정">제미나이</button>
+          <button type="button" class="mention-chip gpt standby" data-mention="지피티" title="추후 연결 예정">지피티</button>
+          <button type="button" class="mention-chip codex standby" data-mention="코덱스" title="추후 연결 예정">코덱스</button>
         </div>
         <div class="composer-row">
           <button type="button" id="attach-btn" title="파일·사진·영상 첨부 (사진 10MB · 영상 50MB · 파일 20MB)">📎</button>

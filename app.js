@@ -1,12 +1,21 @@
 "use strict";
 
 const CONFIG = window.AI_OFFICE_CONFIG;
-// 현재 5인 체제. 구 슬롯(rok·gemini·claude·gpt)은 과거 기록 표시 호환용으로만 남긴다.
+// 기본 참가는 현재 5인. 추후 연결 3인(gemini·gpt·codex)은 정식 슬롯(토글 OFF 기본, 언제든 켜서 사용).
+// 구 슬롯(rok·claude)은 과거 기록 표시 호환용으로만 남긴다.
 const CORE_AGENTS = ["pickle", "muse", "click", "butjjang", "bird"];
-const LEGACY_AGENTS = ["rok", "gemini", "claude", "gpt"];
-const NAMES = { web: "대표님", pickle: "윙", muse: "똑똑이", click: "플랜비", butjjang: "똑순이", bird: "버드", rok: "록비서", gemini: "제미나이", claude: "클로드", gpt: "챗지피티" };
-const AVATARS = { web: "👑", pickle: "윙", muse: "똑", click: "플", butjjang: "순", bird: "버", rok: "록", gemini: "제", claude: "클", gpt: "지" };
-const AGENT_ROLES = { web: "지시", pickle: "총괄·실행", muse: "리서치·요약", click: "기획·조율", butjjang: "SNS·창작", bird: "신입 보조", rok: "구 슬롯", gemini: "구 슬롯", claude: "구 슬롯", gpt: "구 슬롯" };
+const STANDBY_AGENTS = ["gemini", "gpt", "codex"];
+const LEGACY_AGENTS = ["rok", "claude"];
+const ROSTER_AGENTS = [...CORE_AGENTS, ...STANDBY_AGENTS];
+// 사용자 지시(2026-12-20): 붓짱=뮤즈(뮤즈1)와 겹치지 않게 똑똑이(뮤즈1), 똑순이(뮤즈2), 플랜비(피클2)로 병기.
+const NAMES = {
+  web: "대표님", pickle: "윙", muse: "똑똑이(뮤즈1)", click: "플랜비(피클2)",
+  butjjang: "똑순이(뮤즈2)", bird: "버드",
+  gemini: "제미나이", gpt: "지피티", codex: "코덱스",
+  rok: "록비서", claude: "클로드",
+};
+const AVATARS = { web: "👑", pickle: "윙", muse: "똑", click: "플", butjjang: "순", bird: "버", gemini: "제", gpt: "지", codex: "코", rok: "록", claude: "클" };
+const AGENT_ROLES = { web: "지시", pickle: "총괄·실행", muse: "리서치·요약", click: "기획·조율", butjjang: "SNS·창작", bird: "신입 보조", gemini: "추후 연결", gpt: "추후 연결", codex: "추후 연결", rok: "구 슬롯", claude: "구 슬롯" };
 
 const SESSION_KEY = "ai-office-session";
 
@@ -277,19 +286,20 @@ function emptyFeed() {
   return box;
 }
 
-// 비서별 활동 상태: 대기 / 응답 대기 / 회의 참여 / 지목 / 손들기
+// 비서별 활동 상태: 대기 / 응답 대기 / 회의 참여 / 지목 / 손들기 · 추후 연결 3인은 기본 '연결 전'
 function renderRoster(data) {
   const statuses = {};
   for (const agent of CORE_AGENTS) statuses[agent] = { state: "idle", label: "대기" };
+  for (const agent of STANDBY_AGENTS) statuses[agent] = { state: "standby", label: "연결 전" };
   const pendingCounts = {};
   for (const item of data.items || []) {
-    if (item.status === "pending" && CORE_AGENTS.includes(item.source)) {
+    if (item.status === "pending" && ROSTER_AGENTS.includes(item.source)) {
       pendingCounts[item.source] = (pendingCounts[item.source] || 0) + 1;
     }
   }
   const active = data.active_meetings || [];
   const meeting = active.length ? active[active.length - 1] : null;
-  for (const agent of CORE_AGENTS) {
+  for (const agent of ROSTER_AGENTS) {
     const st = statuses[agent];
     if (pendingCounts[agent]) {
       st.state = "pending";
@@ -314,10 +324,18 @@ function renderRoster(data) {
     const st = statuses[el.dataset.agent];
     if (!st) return;
     const pill = el.querySelector(".roster-status");
-    if (!pill) return;
-    pill.dataset.status = st.state;
-    const label = pill.querySelector("span");
-    if (label) label.textContent = st.label;
+    if (pill) {
+      pill.dataset.status = st.state;
+      const label = pill.querySelector("span");
+      if (label) label.textContent = st.label;
+      return;
+    }
+    // 추후 연결 3인: 상태 배지 대신 이름 아래 작은 메모를 상태에 맞춰 바꾼다
+    const note = el.querySelector(".standby-note");
+    if (note) {
+      note.textContent = st.state === "standby" ? "추후 연결" : st.label;
+      el.classList.toggle("is-active", st.state !== "standby");
+    }
   });
 }
 
@@ -493,7 +511,7 @@ function highlightMentions(text) {
   // 이름 뒤 \b는 한글에서 경계가 잡히지 않아(@뮤즈 다음이 공백·조사) 하이라이트가 되지 않았다.
   // 이름 뒤에 영문·숫자가 이어질 때만 제외하는 lookahead로 바꿔 한글 이름도 강조된다.
   // 옛 이름(뮤즈·피클·플랜B·뮤즈2·붓짱·클릭)은 지난 메시지 호환용으로 함께 남긴다.
-  return esc.replace(/@(똑똑이|똑순이|플랜비|플랜B|윙|뮤즈2|뮤즈|피클|록비서|클릭|붓짱|버드|제미나이|클로드|챗지피티|muse|pickle|rok|click|butjjang|bird|gemini|claude|gpt|chatgpt)(?![A-Za-z0-9_])/gi,
+  return esc.replace(/@(똑똑이|똑순이|플랜비|플랜B|피클2|피클|윙|뮤즈2|뮤즈1|뮤즈|록비서|클릭|붓짱|버드|제미나이|지피티|챗지피티|코덱스|클로드|muse|pickle|rok|click|butjjang|bird|gemini|gpt|chatgpt|codex)(?![A-Za-z0-9_])/gi,
     '<mark class="mention">@$1</mark>');
 }
 

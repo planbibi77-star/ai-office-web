@@ -27,6 +27,12 @@
   --c-butjjang-soft: #FCE7F3;
   --c-bird: #0284C7;
   --c-bird-soft: #E0F2FE;
+  --c-gemini: #1D4ED8;
+  --c-gemini-soft: #DBEAFE;
+  --c-gpt: #0F766E;
+  --c-gpt-soft: #CCFBF1;
+  --c-codex: #9A3412;
+  --c-codex-soft: #FFEDD5;
   --c-web: #312E81;
   --c-web-soft: #E0E7FF;
   --c-legacy: #64748B;
@@ -78,8 +84,13 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .click    { --c: var(--c-click);    --c-soft: var(--c-click-soft); }
 .butjjang { --c: var(--c-butjjang); --c-soft: var(--c-butjjang-soft); }
 .bird     { --c: var(--c-bird);     --c-soft: var(--c-bird-soft); }
+/* 추후 연결 3인(제미나이·지피티·코덱스) */
+.gemini   { --c: var(--c-gemini);   --c-soft: var(--c-gemini-soft); }
+.gpt      { --c: var(--c-gpt);      --c-soft: var(--c-gpt-soft); }
+.codex    { --c: var(--c-codex);    --c-soft: var(--c-codex-soft); }
 .web      { --c: var(--c-web);      --c-soft: var(--c-web-soft); }
-.rok, .gemini, .claude, .gpt { --c: var(--c-legacy); --c-soft: var(--c-legacy-soft); }
+/* 구 슬롯(과거 기록 호환) */
+.rok, .claude { --c: var(--c-legacy); --c-soft: var(--c-legacy-soft); }
 
 /* ---------------------------------------------------------------- 로그인 */
 #login-gate {
@@ -125,6 +136,11 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 #login-gate h1 .title-logos img { width: 34px; height: 34px; border-radius: 10px; }
 .login-sub { color: var(--muted); font-size: 14px; line-height: 1.65; margin: 0 0 20px; }
 .login-sub b { color: var(--ink-2); font-weight: 700; }
+.login-sub .login-upcoming {
+  display: inline-block; margin-top: 4px; padding: 2px 10px;
+  font-size: 11px; font-weight: 700; color: var(--primary);
+  background: var(--primary-soft); border-radius: 999px;
+}
 .login-points {
   list-style: none;
   margin: 0 0 22px;
@@ -280,8 +296,27 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .avatar.web { background: var(--ink); color: #fff; }
 .roster-item .avatar { width: 30px; height: 30px; font-size: 12px; }
 .roster-info { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
-.roster-info strong { font-size: 12.5px; color: var(--ink); font-weight: 800; }
+.roster-info strong { font-size: 12.5px; color: var(--ink); font-weight: 800; white-space: nowrap; }
+.roster-info strong .alias { font-size: 10.5px; font-weight: 700; color: var(--muted); margin-left: 2px; letter-spacing: -0.02em; }
 .roster-info small { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 상단 팀 현황 아래 '추후 연결' 줄: 제미나이·지피티·코덱스 */
+.roster-upcoming {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  max-width: 1360px; margin: 6px auto 0; padding-top: 6px;
+  border-top: 1px dashed var(--line);
+}
+.roster-upcoming-label { font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: .02em; margin-right: 2px; }
+.roster-item.standby {
+  flex: 0 0 auto; min-width: 0;
+  padding: 3px 10px 3px 4px; gap: 6px; border-radius: 999px;
+  border: 1px dashed var(--c); box-shadow: none;
+}
+.roster-item.standby .avatar { width: 22px; height: 22px; border-radius: 50%; font-size: 10px; }
+.roster-item.standby .roster-info { flex-direction: row; align-items: baseline; gap: 4px; }
+.roster-item.standby .roster-info strong { font-size: 11.5px; }
+.standby-note { font-size: 10px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+.roster-item.standby.is-active { border-style: solid; }
+.roster-item.standby.is-active .standby-note { color: var(--c); font-weight: 800; }
 .roster-status {
   display: inline-flex;
   align-items: center;
@@ -687,6 +722,12 @@ button.tool:disabled { opacity: .45; cursor: default; }
 }
 #participant-row::-webkit-scrollbar, #mode-row::-webkit-scrollbar { display: none; }
 #participant-row button, #mode-row button { flex: none; }
+.row-sep { flex: none; width: 1px; height: 18px; background: var(--line-strong); margin: 0 2px; border-radius: 2px; }
+.chip-sep { flex: none; width: 1px; height: 14px; background: var(--line-strong); margin: 0 2px; border-radius: 2px; }
+/* 추후 연결 3인: 기본 OFF(점선 테두리), 켜면 다른 비서처럼 활성화 */
+button.toggle.standby, button.mode.standby { border-style: dashed; }
+button.toggle.standby:not(.on), button.mode.standby:not(.on) { color: var(--muted); }
+button.toggle.standby.on, button.mode.standby.on { border-style: solid; }
 
 /* ---------------------------------------------------------------- 회의 진행 바 */
 #meeting-bar {
@@ -1048,6 +1089,8 @@ mark.mention {
   cursor: pointer;
 }
 .mention-chip:hover { border-color: var(--c); }
+.mention-chip.standby { border-style: dashed; opacity: .84; }
+.mention-chip.standby:hover { opacity: 1; }
 .composer-row { display: flex; align-items: flex-end; gap: 7px; }
 #attach-btn {
   flex: none;
@@ -1119,6 +1162,10 @@ mark.mention {
   #team-roster { padding: 6px 12px 8px; }
   .roster-item { min-width: 156px; }
   .roster-status { font-size: 9.5px; padding: 2px 6px; }
+  .roster-item.standby { min-width: 0; }
+  .roster-upcoming { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .roster-upcoming::-webkit-scrollbar { display: none; }
+  .roster-upcoming > * { flex: none; }
   #workspace { padding: 8px 8px 8px; gap: 8px; }
   #briefing-grid { grid-template-columns: 1fr; max-height: 30dvh; }
   #conclusion-grid { grid-template-columns: 1fr; max-height: 28dvh; }
