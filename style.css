@@ -1213,15 +1213,16 @@ mark.mention {
   /* 팀 현황: 1줄 슬림 칩(역할·괄호 별명 숨김, 이름과 상태 배지가 겹치지 않게) + 아주 얇은 추후 연결 줄 */
   #team-roster { padding: 4px 10px 5px; }
   .roster-head { display: none; }
-  .roster-list { gap: 5px; padding-bottom: 0; }
-  .roster-item { flex: 0 0 auto; min-width: 0; max-width: 100%; padding: 3px 8px 3px 3px; gap: 5px; border-radius: 999px; overflow: hidden; }
+  .roster-list { gap: 4px; padding-bottom: 0; }
+  .roster-item { flex: 0 0 auto; min-width: 0; max-width: 100%; padding: 3px 7px 3px 3px; gap: 4px; border-radius: 999px; overflow: hidden; }
   .roster-item .avatar { width: 22px; height: 22px; border-radius: 50%; font-size: 10px; }
   .roster-info { flex: 1 1 auto; min-width: 0; flex-direction: row; align-items: center; gap: 4px; }
   .roster-info strong { font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; }
   .roster-info strong .alias { display: none; }
   .roster-info small { display: none; }
-  .roster-status { font-size: 9px; padding: 1px 5px; gap: 3px; }
-  .roster-status .dot { width: 5px; height: 5px; }
+  /* 상태는 이름 옆 색 점으로만(텍스트 숨김) — 5명 전원이 1줄에 들어오고 겹치지 않게 */
+  .roster-status { font-size: 0; padding: 0; gap: 0; background: none; }
+  .roster-status .dot { width: 7px; height: 7px; }
   .roster-status[data-status="idle"] { display: none; }
   .roster-upcoming { margin-top: 4px; padding-top: 4px; gap: 4px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .roster-upcoming::-webkit-scrollbar { display: none; }
