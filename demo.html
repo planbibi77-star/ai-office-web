@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>AI 비서실 데모</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=20261220e">
+<link rel="stylesheet" href="style.css?v=20261220f">
 </head>
 <body>
 <div class="app-backdrop" aria-hidden="true"></div>
@@ -429,6 +429,15 @@ $("#input").addEventListener("keydown", (e) => {
     $("#composer").requestSubmit();
   }
 });
+// 좁은 화면(≤640px)에서는 대화창을 넓히기 위해 아침 브리핑·안건을 접은 채로 시작 (app.js와 동일)
+if (window.matchMedia("(max-width: 640px)").matches) {
+  $("#briefing-grid").hidden = true;
+  $("#briefing-toggle").setAttribute("aria-expanded", "false");
+  $("#briefing-arrow").textContent = "▸";
+  $("#agenda-body").hidden = true;
+  $("#agenda-toggle").setAttribute("aria-expanded", "false");
+  $("#agenda-arrow").textContent = "▸";
+}
 </script>
 </body>
 </html>

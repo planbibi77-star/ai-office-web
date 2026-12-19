@@ -1196,3 +1196,114 @@ mark.mention {
   .login-card { padding: 28px 20px 20px; }
   #login-gate h1 { font-size: 24px; }
 }
+
+/* ---------------------------------------------------------------- 모바일 컴팩트 (≤768px)
+   회의 진행 바·팀 현황·보조 바를 슬림하게 줄여 대화 피드가 화면 절반 이상을 차지하도록 */
+@media (max-width: 768px) {
+  /* 헤더 */
+  #room-header { padding: 6px 12px; gap: 8px; }
+  .brand { gap: 7px; }
+  .brand-mark { width: 28px; height: 28px; border-radius: 8px; }
+  .brand .title-logos img { width: 22px; height: 22px; border-radius: 7px; }
+  .brand-text h1 { font-size: 16px; }
+  .brand-sub { display: none; }
+  #who { display: none; }
+  #logout { padding: 4px 10px; font-size: 11px; border-radius: 8px; }
+
+  /* 팀 현황: 1줄 슬림 칩(역할·괄호 별명 숨김, 이름과 상태 배지가 겹치지 않게) + 아주 얇은 추후 연결 줄 */
+  #team-roster { padding: 4px 10px 5px; }
+  .roster-head { display: none; }
+  .roster-list { gap: 5px; padding-bottom: 0; }
+  .roster-item { flex: 0 0 auto; min-width: 0; max-width: 100%; padding: 3px 8px 3px 3px; gap: 5px; border-radius: 999px; overflow: hidden; }
+  .roster-item .avatar { width: 22px; height: 22px; border-radius: 50%; font-size: 10px; }
+  .roster-info { flex: 1 1 auto; min-width: 0; flex-direction: row; align-items: center; gap: 4px; }
+  .roster-info strong { font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; }
+  .roster-info strong .alias { display: none; }
+  .roster-info small { display: none; }
+  .roster-status { font-size: 9px; padding: 1px 5px; gap: 3px; }
+  .roster-status .dot { width: 5px; height: 5px; }
+  .roster-status[data-status="idle"] { display: none; }
+  .roster-upcoming { margin-top: 4px; padding-top: 4px; gap: 4px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .roster-upcoming::-webkit-scrollbar { display: none; }
+  .roster-upcoming > * { flex: none; }
+  .roster-upcoming-label { font-size: 9px; margin-right: 0; }
+  .roster-item.standby { padding: 1px 7px 1px 2px; gap: 4px; }
+  .roster-item.standby .avatar { width: 17px; height: 17px; font-size: 8.5px; }
+  .roster-item.standby .roster-info strong { font-size: 10px; }
+  .roster-item.standby:not(.is-active) .standby-note { display: none; }
+  .roster-item.standby.is-active .standby-note { font-size: 9px; }
+
+  /* 워크스페이스: 좌측 요약은 얇게, 대화 패널은 화면 절반 이상 확보 */
+  #workspace { padding: 6px 8px 8px; gap: 6px; }
+  #left-col { gap: 5px; max-height: 26dvh; }
+  #briefing, #agendas, #conclusion { padding: 0 8px; border-radius: 13px; }
+  #briefing-toggle, #agenda-toggle, #conclusion-toggle { padding: 6px 4px; font-size: 12.5px; }
+  #agenda-head { padding: 0; }
+  #conclusion-approval { padding: 1px 6px; font-size: 9.5px; }
+  #conclusion-meta { font-size: 9.5px; }
+  #briefing-grid { grid-template-columns: 1fr; max-height: 22dvh; gap: 5px; }
+  .brief-cell { padding: 6px 8px; min-height: 0; }
+  #conclusion-grid { grid-template-columns: 1fr; max-height: 20dvh; gap: 5px; margin-top: 5px; }
+  .concl-cell { padding: 6px 8px; min-height: 0; }
+  #agenda-list { max-height: 15dvh; }
+  #right-col { flex: 1; min-height: 52dvh; border-radius: 16px; }
+
+  /* 설정 토글 바 */
+  #controls-toggle-bar { padding: 3px 8px 0; }
+  #controls-toggle { padding: 2px 8px; font-size: 10.5px; }
+  #controls { padding: 4px 8px 6px; }
+
+  /* 회의 진행 바: 초슬림 3~4줄 — [모드][참가자 아바타 스택][발언 수] / 얇은 진행바 / 주제 · 상태 칩 */
+  #meeting-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "top top" "prog prog" "topic state";
+    align-items: center;
+    row-gap: 4px;
+    column-gap: 6px;
+    padding: 5px 9px 6px;
+  }
+  .meeting-top { grid-area: top; flex-wrap: nowrap; gap: 5px; min-width: 0; }
+  .meeting-chip { font-size: 10px; padding: 2px 7px; }
+  .meeting-participants { flex-wrap: nowrap; gap: 0; min-width: 0; overflow: hidden; }
+  .meeting-participants .mp-chip { border: none; background: none; padding: 0; gap: 0; font-size: 0; }
+  .meeting-participants .mp-chip > span:not(.mp-avatar) { display: none; }
+  .meeting-participants .mp-avatar {
+    width: 20px; height: 20px; font-size: 8.5px;
+    border: 1.5px solid #fff; box-shadow: 0 0 0 1px var(--c-soft);
+    margin-left: -5px;
+  }
+  .meeting-participants .mp-chip:first-child .mp-avatar { margin-left: 0; }
+  .meeting-count { margin-left: auto; font-size: 11px; }
+  .meeting-progress { grid-area: prog; height: 3px; margin: 0; }
+  .meeting-topic { grid-area: topic; margin: 0; font-size: 11.5px; min-width: 0; }
+  .meeting-state { grid-area: state; margin: 0; gap: 3px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; min-width: 0; }
+  .meeting-state::-webkit-scrollbar { display: none; }
+  .meeting-state .state-chip { font-size: 9.5px; padding: 1px 6px; white-space: nowrap; }
+
+  /* 피드 */
+  #feed { padding: 8px 9px 4px; }
+  .msg { margin: 9px 0; gap: 7px; }
+  .msg .avatar { width: 28px; height: 28px; border-radius: 9px; font-size: 10.5px; }
+  .msg-body { max-width: 86%; }
+  .bubble { font-size: 13px; padding: 8px 10px; }
+  .meta .name { font-size: 11.5px; }
+  .meta .role { font-size: 8.5px; padding: 0 5px; }
+
+  /* 답글·첨부 바 */
+  #reply-bar { padding: 4px 9px; font-size: 11px; }
+  #reply-cancel { padding: 2px 8px; font-size: 10px; }
+  #attach-bar { padding: 4px 9px; gap: 4px; }
+  .attach-chip { font-size: 10.5px; padding: 2px 5px; }
+  .attach-chip img { width: 18px; height: 18px; }
+  .attach-remove { width: 16px; height: 16px; font-size: 9px; }
+
+  /* 입력창 */
+  #composer { padding: 4px 8px 6px; }
+  #mention-chips { gap: 4px; padding-bottom: 3px; }
+  .mention-label { font-size: 10px; }
+  .mention-chip { padding: 1px 7px; font-size: 10px; }
+  #attach-btn { width: 34px; height: 34px; font-size: 14px; border-radius: 11px; }
+  #send-btn { height: 34px; padding: 0 12px; font-size: 12px; border-radius: 11px; }
+  #input { font-size: 13px; padding: 7px 9px; border-radius: 11px; line-height: 1.4; }
+}
