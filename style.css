@@ -1709,6 +1709,6 @@ mark.mention {
   .dept-upcoming-chip { padding: 2px 7px 2px 2px; }
   .dept-upcoming-chip .avatar { width: 17px; height: 17px; font-size: 8.5px; }
   .dept-upcoming-chip strong { font-size: 10.5px; }
-  .upcoming-note { display: none; }
+  .upcoming-note { font-size: 9.5px; }
   .upcoming-badge { font-size: 9px; padding: 1px 5px; }
 }
