@@ -71,6 +71,10 @@ let selectedAgendaId = null;    // 회의 시작 시 연동할 안건
 let lastAgendas = [];
 let pendingAttachments = [];    // 업로드 완료, 전송 대기 중인 첨부 메타데이터
 let conclusionExpanded = sessionStorage.getItem("ai-office-conclusion-expanded") === "1";
+// 부서·업무 진행 대시보드: activeDeptId가 null이면 대화실, 값이 있으면 그 부서 대시보드
+let deptData = null;            // {departments, summary, upcoming}
+let activeDeptId = null;
+let deptAddOpen = false;        // 새 업무 추가 폼이 열려 있으면 주기 갱신 시 입력을 지우지 않는다
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
@@ -99,6 +103,7 @@ function showRoom(email) {
   $("#room").hidden = false;
   $("#who").textContent = email || "";
   refreshFeed();
+  loadDepartments();
   pollTimer = setInterval(refreshFeed, 5000);
 }
 
@@ -106,6 +111,7 @@ function logout() {
   sessionToken = "";
   clearSession();
   clearInterval(pollTimer);
+  resetDeptView();
   $("#room").hidden = true;
   $("#login-gate").hidden = false;
 }
@@ -519,6 +525,8 @@ async function refreshFeed() {
   if (!sessionToken) return;
   try {
     renderFeed(await api("/api/chat/feed"));
+    // 부서 대시보드를 보고 있는 동안에도 최신 현황을 유지한다(입력 중엔 다시 그리지 않음)
+    if (activeDeptId) loadDepartments(true);
   } catch (err) {
     if (err.message !== "세션 만료") setStatus("연결 확인 중… " + err.message);
   }
@@ -1202,4 +1210,409 @@ $("#agenda-form").addEventListener("submit", async (event) => {
     renderAgendas(data.agendas || []);
     setStatus("안건을 추가했어요.");
   } catch (err) { setStatus(err.message); }
+});
+
+// ------------------------------------------------------------------ 부서·업무 진행 대시보드
+
+// 상단 네비바의 부서명을 누르면 그 부서의 업무 진행 대시보드가 열리고,
+// '💬 대화실' 또는 '대시보드 닫기'를 누르면 바로 대화실로 돌아온다.
+const DEPT_MENTION = {
+  pickle: "윙", muse: "똑똑이", click: "플랜비", butjjang: "똑순이",
+  bird: "버드", gemini: "제미나이", gpt: "지피티", codex: "코덱스",
+  rok: "록비서", claude: "클로드",
+};
+const TASK_STATUSES = ["대기", "진행중", "완료"];
+const STATUS_CLASS = { "대기": "waiting", "진행중": "doing", "완료": "done" };
+const PRIORITY_CLASS = { "높음": "high", "보통": "mid", "낮음": "low" };
+
+function mkEl(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined && text !== null) node.textContent = text;
+  return node;
+}
+
+function deptById(id) {
+  return (deptData?.departments || []).find((d) => d.id === id) || null;
+}
+
+function applyDeptData(data) {
+  if (!data || !Array.isArray(data.departments)) return false;
+  const next = {
+    departments: data.departments,
+    summary: data.summary || {},
+    upcoming: data.upcoming || [],
+  };
+  const changed = JSON.stringify(next) !== JSON.stringify(deptData);
+  deptData = next;
+  return changed;
+}
+
+async function loadDepartments(silent = false) {
+  if (!sessionToken) return;
+  try {
+    const changed = applyDeptData(await api("/api/departments"));
+    renderDeptNav();
+    if (activeDeptId && changed && !deptAddOpen) {
+      if (!deptById(activeDeptId) && deptData.departments.length) {
+        activeDeptId = deptData.departments[0].id;
+      }
+      renderDepartmentView();
+    }
+  } catch (err) {
+    if (err.message === "세션 만료") return;
+    if (!silent) setStatus("부서 현황을 불러오지 못했어요: " + err.message);
+  }
+}
+
+function renderDeptNav() {
+  $$("#dept-nav [data-dept-pct]").forEach((el) => {
+    const dept = deptById(el.dataset.deptPct);
+    el.textContent = dept ? `${dept.progress}%` : "";
+  });
+  $$("#dept-nav .dept-tab[data-dept]").forEach((tab) => {
+    const dept = deptById(tab.dataset.dept);
+    if (!dept) return;
+    const c = dept.counts || {};
+    tab.title = `${dept.name} · 진행중 ${c["진행중"] ?? 0} · 대기 ${c["대기"] ?? 0} · 완료 ${c["완료"] ?? 0}`;
+  });
+}
+
+function resetDeptView() {
+  activeDeptId = null;
+  deptData = null;
+  deptAddOpen = false;
+  $("#room")?.classList.remove("dept-view");
+  const dash = $("#dept-dashboard");
+  if (dash) dash.hidden = true;
+  const ws = $("#workspace");
+  if (ws) ws.hidden = false;
+  $$("#dept-nav .dept-tab").forEach((tab) => {
+    const active = tab.dataset.view === "chat";
+    tab.classList.toggle("active", active);
+    if (tab.dataset.dept) tab.setAttribute("aria-pressed", "false");
+    else if (active) tab.setAttribute("aria-current", "page");
+    else tab.removeAttribute("aria-current");
+  });
+}
+
+function setDeptView(deptId) {
+  const inDept = !!deptId;
+  activeDeptId = inDept ? deptId : null;
+  deptAddOpen = false;
+  $("#room").classList.toggle("dept-view", inDept);
+  $("#workspace").hidden = inDept;
+  $("#dept-dashboard").hidden = !inDept;
+  $$("#dept-nav .dept-tab").forEach((tab) => {
+    const active = inDept
+      ? tab.dataset.dept === activeDeptId
+      : tab.dataset.view === "chat";
+    tab.classList.toggle("active", active);
+    if (tab.dataset.dept) tab.setAttribute("aria-pressed", String(active));
+    else if (active) tab.setAttribute("aria-current", "page");
+    else tab.removeAttribute("aria-current");
+  });
+  if (inDept) {
+    renderDepartmentView();
+    loadDepartments();
+    const dash = $("#dept-dashboard");
+    if (dash) dash.scrollTop = 0;
+  } else {
+    refreshFeed();
+    const input = $("#input");
+    if (input) input.focus();
+  }
+}
+
+function agentChip(agent, roleLabel) {
+  const chip = mkEl("span", `dept-agent ${agent}`);
+  chip.appendChild(mkEl("span", "avatar", AVATARS[agent] || (NAMES[agent] || agent).slice(0, 1)));
+  chip.appendChild(mkEl("span", "dept-agent-name", NAMES[agent] || agent));
+  if (roleLabel) chip.appendChild(mkEl("small", "dept-agent-role", roleLabel));
+  return chip;
+}
+
+function progressBar(pct, extraClass = "") {
+  const value = Math.max(0, Math.min(100, Number(pct) || 0));
+  const bar = mkEl("div", `dept-progress ${extraClass}`.trim());
+  const fill = mkEl("div", "dept-progress-fill");
+  fill.style.width = `${value}%`;
+  bar.appendChild(fill);
+  return bar;
+}
+
+function deptKpiRow(summary) {
+  const row = mkEl("div", "kpi-row");
+  const cards = [
+    { label: "전체 업무", value: summary.total ?? 0, unit: "건", sub: `부서 ${summary.departments ?? 0}곳`, tone: "ink" },
+    { label: "진행중", value: summary.in_progress ?? 0, unit: "건", sub: "지금 굴러가는 업무", tone: "doing" },
+    { label: "대기", value: summary.waiting ?? 0, unit: "건", sub: "다음 차례", tone: "waiting" },
+    { label: "완료", value: summary.done ?? 0, unit: "건", sub: "끝난 업무", tone: "done" },
+  ];
+  for (const item of cards) {
+    const card = mkEl("div", `kpi-card tone-${item.tone}`);
+    card.appendChild(mkEl("span", "kpi-label", item.label));
+    const value = mkEl("strong", "kpi-value", String(item.value));
+    value.appendChild(mkEl("small", "", item.unit));
+    card.appendChild(value);
+    card.appendChild(mkEl("span", "kpi-sub", item.sub));
+    row.appendChild(card);
+  }
+  const pct = Math.max(0, Math.min(100, Number(summary.progress) || 0));
+  const progCard = mkEl("div", "kpi-card tone-progress");
+  progCard.appendChild(mkEl("span", "kpi-label", "전체 진행률"));
+  progCard.appendChild(mkEl("strong", "kpi-value", `${pct}%`));
+  progCard.appendChild(progressBar(pct, "kpi-progress"));
+  row.appendChild(progCard);
+  return row;
+}
+
+function deptSummaryCards(depts, selectedId) {
+  const grid = mkEl("div", "dept-cards");
+  for (const dept of depts) {
+    const btn = mkEl("button", `dept-card ${dept.id}${dept.id === selectedId ? " active" : ""}`);
+    btn.type = "button";
+    btn.style.setProperty("--dc", dept.color || "#4F46E5");
+    btn.setAttribute("aria-pressed", String(dept.id === selectedId));
+    btn.addEventListener("click", () => { if (dept.id !== activeDeptId) setDeptView(dept.id); });
+    const head = mkEl("div", "dept-card-head");
+    head.appendChild(mkEl("span", "dept-card-name", `${dept.icon || "📌"} ${dept.name}`));
+    head.appendChild(mkEl("strong", "dept-card-pct", `${dept.progress ?? 0}%`));
+    const c = dept.counts || {};
+    const meta = mkEl("div", "dept-card-meta");
+    meta.appendChild(mkEl("span", "cnt doing", `진행중 ${c["진행중"] ?? 0}`));
+    meta.appendChild(mkEl("span", "cnt waiting", `대기 ${c["대기"] ?? 0}`));
+    meta.appendChild(mkEl("span", "cnt done", `완료 ${c["완료"] ?? 0}`));
+    const lead = mkEl("div", "dept-card-lead");
+    lead.appendChild(agentChip(dept.lead, ""));
+    if ((dept.support || []).length) {
+      lead.appendChild(mkEl("span", "dept-card-support", `+ ${dept.support.map((a) => NAMES[a] || a).join(" · ")}`));
+    }
+    btn.append(head, progressBar(dept.progress), meta, lead);
+    grid.appendChild(btn);
+  }
+  return grid;
+}
+
+function deptTaskRow(dept, task) {
+  const status = TASK_STATUSES.includes(task.status) ? task.status : "대기";
+  const row = mkEl("div", `dept-task st-${STATUS_CLASS[status]}`);
+  const top = mkEl("div", "dept-task-top");
+  top.appendChild(mkEl("span", `task-status ${STATUS_CLASS[status]}`, status));
+  const info = mkEl("div", "dept-task-info");
+  info.appendChild(mkEl("strong", "dept-task-title", task.title || "(제목 없음)"));
+  const meta = mkEl("div", "dept-task-meta");
+  const priority = task.priority || "보통";
+  meta.appendChild(mkEl("span", `task-priority ${PRIORITY_CLASS[priority] || "mid"}`, `우선순위 ${priority}`));
+  if (task.owner) meta.appendChild(agentChip(task.owner, ""));
+  if (task.note) meta.appendChild(mkEl("span", "task-note", task.note));
+  info.appendChild(meta);
+  const pct = Math.max(0, Math.min(100, Number(task.progress) || 0));
+  top.append(info, mkEl("strong", "dept-task-pct", `${pct}%`));
+  const bottom = mkEl("div", "dept-task-bottom");
+  bottom.appendChild(mkEl("span", "dept-task-time", `최근 기록 ${fmtTime(task.updated_at)}`));
+  const actions = mkEl("div", "dept-task-actions");
+  for (const s of TASK_STATUSES) {
+    const btn = mkEl("button", "task-move" + (s === status ? " on" : ""), s);
+    btn.type = "button";
+    btn.disabled = s === status;
+    btn.title = `'${task.title}' 상태를 '${s}'(으)로 변경`;
+    btn.addEventListener("click", () => changeTaskStatus(dept.id, task.id, s));
+    actions.appendChild(btn);
+  }
+  bottom.appendChild(actions);
+  row.append(top, progressBar(pct, "dept-task-bar"), bottom);
+  return row;
+}
+
+function deptAddForm(dept) {
+  const form = mkEl("form", "dept-add-form");
+  const title = mkEl("input", "dept-add-title");
+  title.type = "text";
+  title.maxLength = 200;
+  title.required = true;
+  title.placeholder = `새 업무 제목 (${dept.name})`;
+  const opts = mkEl("div", "dept-add-opts");
+  const priority = mkEl("select", "dept-add-priority");
+  for (const p of ["보통", "높음", "낮음"]) {
+    const opt = mkEl("option", "", p);
+    opt.value = p;
+    priority.appendChild(opt);
+  }
+  const owner = mkEl("select", "dept-add-owner");
+  const owners = [dept.lead, ...(dept.support || [])].filter(Boolean);
+  for (const a of owners) {
+    const opt = mkEl("option", "", NAMES[a] || a);
+    opt.value = a;
+    owner.appendChild(opt);
+  }
+  const status = mkEl("select", "dept-add-status");
+  for (const s of ["대기", "진행중"]) {
+    const opt = mkEl("option", "", s);
+    opt.value = s;
+    status.appendChild(opt);
+  }
+  const submit = mkEl("button", "dept-add-submit", "추가");
+  submit.type = "submit";
+  const cancel = mkEl("button", "tool dept-add-cancel", "취소");
+  cancel.type = "button";
+  cancel.addEventListener("click", () => { deptAddOpen = false; renderDepartmentView(); });
+  opts.append(priority, owner, status, submit, cancel);
+  form.append(title, opts);
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const text = title.value.trim();
+    if (!text) { title.focus(); return; }
+    submit.disabled = true;
+    try {
+      const data = await api("/api/departments/task", {
+        method: "POST",
+        body: JSON.stringify({
+          department_id: dept.id, title: text,
+          priority: priority.value, owner: owner.value, status: status.value,
+        }),
+      });
+      deptAddOpen = false;
+      applyDeptData(data);
+      renderDeptNav();
+      renderDepartmentView();
+      setStatus(`'${dept.name}'에 새 업무를 추가했어요.`);
+    } catch (err) {
+      submit.disabled = false;
+      setStatus(err.message);
+    }
+  });
+  requestAnimationFrame(() => title.focus());
+  return form;
+}
+
+function deptPanel(dept) {
+  const panel = mkEl("section", `dept-panel ${dept.id}`);
+  panel.style.setProperty("--dc", dept.color || "#4F46E5");
+
+  const head = mkEl("div", "dept-panel-head");
+  const titleWrap = mkEl("div", "dept-panel-title");
+  titleWrap.appendChild(mkEl("span", "dept-panel-icon", dept.icon || "📌"));
+  const titleText = mkEl("div", "dept-panel-titletext");
+  titleText.appendChild(mkEl("h2", "", dept.name));
+  titleText.appendChild(mkEl("p", "dept-mission", dept.mission || ""));
+  titleWrap.appendChild(titleText);
+  const actions = mkEl("div", "dept-actions");
+  const goBtn = mkEl("button", "dept-go", "💬 이 부서에 바로 지시하기");
+  goBtn.type = "button";
+  goBtn.addEventListener("click", () => instructDepartment(dept));
+  const closeBtn = mkEl("button", "tool dept-close", "✕ 대시보드 닫기");
+  closeBtn.type = "button";
+  closeBtn.addEventListener("click", () => setDeptView(null));
+  actions.append(goBtn, closeBtn);
+  head.append(titleWrap, actions);
+
+  const people = mkEl("div", "dept-people");
+  people.appendChild(mkEl("span", "dept-people-label", "주담당"));
+  people.appendChild(agentChip(dept.lead, ""));
+  for (const a of dept.support || []) {
+    people.appendChild(mkEl("span", "dept-people-label support", "지원"));
+    people.appendChild(agentChip(a, ""));
+  }
+
+  const pct = Math.max(0, Math.min(100, Number(dept.progress) || 0));
+  const prog = mkEl("div", "dept-panel-progress");
+  prog.appendChild(mkEl("span", "dept-progress-label", "부서 진행률"));
+  prog.appendChild(progressBar(pct, "dept-progress-lg"));
+  prog.appendChild(mkEl("strong", "dept-progress-pct", `${pct}%`));
+
+  const c = dept.counts || {};
+  const tasksHead = mkEl("div", "dept-tasks-head");
+  tasksHead.appendChild(mkEl("span", "dept-tasks-title",
+    `업무 ${(dept.tasks || []).length}개 · 진행중 ${c["진행중"] ?? 0} · 대기 ${c["대기"] ?? 0} · 완료 ${c["완료"] ?? 0}`));
+  const addBtn = mkEl("button", "tool dept-add-toggle" + (deptAddOpen ? " on" : ""),
+    deptAddOpen ? "닫기" : "+ 새 업무 추가");
+  addBtn.type = "button";
+  addBtn.addEventListener("click", () => { deptAddOpen = !deptAddOpen; renderDepartmentView(); });
+  tasksHead.appendChild(addBtn);
+
+  panel.append(head, people, prog, tasksHead);
+  if (deptAddOpen) panel.appendChild(deptAddForm(dept));
+  const list = mkEl("div", "dept-task-list");
+  const tasks = dept.tasks || [];
+  if (!tasks.length) {
+    list.appendChild(mkEl("p", "dept-empty", "등록된 업무가 없습니다. '+ 새 업무 추가'로 첫 업무를 넣어보세요."));
+  }
+  for (const task of tasks) list.appendChild(deptTaskRow(dept, task));
+  panel.appendChild(list);
+  panel.appendChild(mkEl("div", "dept-panel-foot", `최근 갱신 ${fmtTime(dept.updated_at)}`));
+  return panel;
+}
+
+function deptUpcoming(upcoming) {
+  const wrap = mkEl("div", "dept-upcoming");
+  wrap.appendChild(mkEl("span", "dept-upcoming-label", "추후 합류 예정"));
+  for (const m of upcoming) {
+    const chip = mkEl("span", `dept-upcoming-chip ${m.id}`);
+    if (m.note) chip.title = m.note;
+    chip.appendChild(mkEl("span", "avatar", AVATARS[m.id] || (m.name || m.id).slice(0, 1)));
+    chip.appendChild(mkEl("strong", "", m.name || NAMES[m.id] || m.id));
+    if (m.note) chip.appendChild(mkEl("span", "upcoming-note", m.note));
+    chip.appendChild(mkEl("small", "upcoming-badge", m.badge || "추후 합류 예정"));
+    wrap.appendChild(chip);
+  }
+  return wrap;
+}
+
+function renderDepartmentView() {
+  const body = $("#dept-dash-body");
+  if (!body) return;
+  body.innerHTML = "";
+  if (!deptData) {
+    body.appendChild(mkEl("p", "dept-loading", "부서 현황을 불러오는 중…"));
+    return;
+  }
+  const depts = deptData.departments || [];
+  let dept = deptById(activeDeptId);
+  if (!dept) {
+    dept = depts[0] || null;
+    if (dept) activeDeptId = dept.id;
+  }
+  if (!dept) {
+    body.appendChild(mkEl("p", "dept-loading", "등록된 부서가 없습니다."));
+    return;
+  }
+  body.style.setProperty("--dc", dept.color || "#4F46E5");
+  body.dataset.dept = dept.id;
+  body.appendChild(deptKpiRow(deptData.summary || {}));
+  body.appendChild(deptSummaryCards(depts, dept.id));
+  body.appendChild(deptPanel(dept));
+  if ((deptData.upcoming || []).length) body.appendChild(deptUpcoming(deptData.upcoming));
+}
+
+async function changeTaskStatus(deptId, taskId, status) {
+  try {
+    const data = await api("/api/departments/task/status", {
+      method: "POST",
+      body: JSON.stringify({ department_id: deptId, task_id: taskId, status }),
+    });
+    applyDeptData(data);
+    renderDeptNav();
+    if (activeDeptId) renderDepartmentView();
+    setStatus(`업무 상태를 '${status}'(으)로 바꿨어요.`);
+  } catch (err) { setStatus(err.message); }
+}
+
+function instructDepartment(dept) {
+  const mention = DEPT_MENTION[dept.lead] || NAMES[dept.lead] || dept.lead;
+  setDeptView(null);
+  const input = $("#input");
+  const tag = `@${mention} `;
+  if (!input.value.trim()) input.value = tag;
+  else if (!input.value.startsWith(tag)) input.value = tag + input.value;
+  input.focus();
+  input.setSelectionRange(input.value.length, input.value.length);
+  setStatus(`${dept.name} 주담당 ${NAMES[dept.lead] || dept.lead}에게 지시할 준비를 했어요. 내용을 입력하고 보내기를 누르세요.`);
+}
+
+$$("#dept-nav .dept-tab").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    if (tab.dataset.view === "chat") setDeptView(null);
+    else if (tab.dataset.dept) setDeptView(tab.dataset.dept);
+  });
 });

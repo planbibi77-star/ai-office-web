@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>AI 비서실</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=20261220h">
+<link rel="stylesheet" href="style.css?v=20261220i">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="config.js?v=20261213k"></script>
 </head>
@@ -53,6 +53,15 @@
       <button id="logout" type="button">로그아웃</button>
     </div>
   </header>
+
+  <nav id="dept-nav" aria-label="부서별 업무 진행 대시보드">
+    <button type="button" class="dept-tab active" id="dept-tab-chat" data-view="chat" aria-current="page">💬 대화실</button>
+    <span class="dept-nav-sep" aria-hidden="true"></span>
+    <button type="button" class="dept-tab" data-dept="planning" aria-pressed="false">📋 총괄·기획부<span class="dept-tab-pct" data-dept-pct="planning"></span></button>
+    <button type="button" class="dept-tab" data-dept="research" aria-pressed="false">🔍 리서치·전략부<span class="dept-tab-pct" data-dept-pct="research"></span></button>
+    <button type="button" class="dept-tab" data-dept="marketing" aria-pressed="false">📣 마케팅·영업부<span class="dept-tab-pct" data-dept-pct="marketing"></span></button>
+    <button type="button" class="dept-tab" data-dept="content" aria-pressed="false">🎨 콘텐츠·제작부<span class="dept-tab-pct" data-dept-pct="content"></span></button>
+  </nav>
 
   <section id="team-roster" aria-label="비서 팀 현황">
     <div class="roster-head">
@@ -274,8 +283,12 @@
       </form>
     </div>
   </div>
+
+  <section id="dept-dashboard" aria-label="부서 업무 진행 대시보드" hidden>
+    <div id="dept-dash-body" class="dept-dash"></div>
+  </section>
 </div>
 
-<script src="app.js?v=20261220h"></script>
+<script src="app.js?v=20261220i"></script>
 </body>
 </html>

@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>AI 비서실 데모</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=20261220h">
+<link rel="stylesheet" href="style.css?v=20261220i">
 </head>
 <body>
 <div class="app-backdrop" aria-hidden="true"></div>
@@ -36,6 +36,15 @@
       <button id="logout" type="button">로그아웃</button>
     </div>
   </header>
+
+  <nav id="dept-nav" aria-label="부서별 업무 진행 대시보드">
+    <button type="button" class="dept-tab active" id="dept-tab-chat" data-view="chat" aria-current="page">💬 대화실</button>
+    <span class="dept-nav-sep" aria-hidden="true"></span>
+    <button type="button" class="dept-tab" data-dept="planning" aria-pressed="false">📋 총괄·기획부<span class="dept-tab-pct" data-dept-pct="planning"></span></button>
+    <button type="button" class="dept-tab" data-dept="research" aria-pressed="false">🔍 리서치·전략부<span class="dept-tab-pct" data-dept-pct="research"></span></button>
+    <button type="button" class="dept-tab" data-dept="marketing" aria-pressed="false">📣 마케팅·영업부<span class="dept-tab-pct" data-dept-pct="marketing"></span></button>
+    <button type="button" class="dept-tab" data-dept="content" aria-pressed="false">🎨 콘텐츠·제작부<span class="dept-tab-pct" data-dept-pct="content"></span></button>
+  </nav>
 
   <section id="team-roster" aria-label="비서 팀 현황">
     <div class="roster-head">
@@ -353,6 +362,10 @@
       </form>
     </div>
   </div>
+
+  <section id="dept-dashboard" aria-label="부서 업무 진행 대시보드" hidden>
+    <div id="dept-dash-body" class="dept-dash"></div>
+  </section>
 </div>
 
 <script>
@@ -429,6 +442,255 @@ if (window.matchMedia("(max-width: 640px)").matches) {
   $("#agenda-toggle").setAttribute("aria-expanded", "false");
   $("#agenda-arrow").textContent = "▸";
 }
+
+// ---------------------------------------------------------------- 부서·업무 진행 대시보드 (데모 데이터)
+// app.js가 서버(/api/departments)에서 받아 그리는 것과 같은 구조·클래스를 가상의 예시로 보여줍니다.
+const DEMO_NAMES = { pickle: "윙", muse: "똑똑이(뮤즈1)", click: "플랜비(피클2)", butjjang: "똑순이(뮤즈2)", bird: "버드", gemini: "제미나이", gpt: "지피티", codex: "코덱스" };
+const DEMO_AVATARS = { pickle: "윙", muse: "똑", click: "플", butjjang: "순", bird: "버", gemini: "제", gpt: "지", codex: "코" };
+const DEMO_MENTION = { pickle: "윙", muse: "똑똑이", click: "플랜비", butjjang: "똑순이" };
+const DEMO_STATUS_CLASS = { "대기": "waiting", "진행중": "doing", "완료": "done" };
+const DEMO_PRIORITY_CLASS = { "높음": "high", "보통": "mid", "낮음": "low" };
+const DEMO_UPCOMING = [
+  { id: "bird", name: "버드", note: "네이버 블로그 자동화", badge: "추후 합류 예정" },
+  { id: "gemini", name: "제미나이", note: "", badge: "추후 합류 예정" },
+  { id: "gpt", name: "지피티", note: "", badge: "추후 합류 예정" },
+  { id: "codex", name: "코덱스", note: "", badge: "추후 합류 예정" },
+];
+const DEMO_DEPTS = [
+  {
+    id: "planning", name: "총괄·기획부", icon: "📋", color: "#4F46E5", lead: "pickle", support: ["click"],
+    mission: "GitHub/Render 배포·보안 관리, 피클 미니앱·외부 투표 웹 구축, 수익 파이프라인 PDCA 루틴, 메일·일정 총괄",
+    updated: "12-20 04:10",
+    tasks: [
+      { title: "비서실 상단 부서 네비바·업무 진행 대시보드 구현", status: "진행중", priority: "높음", owner: "pickle", progress: 80, note: "릴레이 /api/departments + 웹 부서 대시보드", updated: "12-20 04:10" },
+      { title: "수익 파이프라인 PDCA 루틴 점검·운영", status: "진행중", priority: "보통", owner: "pickle", progress: 60, note: "PDCA Cycle 일일 점검 유지", updated: "12-20 00:12" },
+      { title: "GitHub·Render 배포 및 계정 보안 관리", status: "진행중", priority: "보통", owner: "pickle", progress: 55, note: "Neon DATABASE_URL·개별 키 설정 점검", updated: "12-19 23:40" },
+      { title: "외부 공개 참석/미참석 투표 페이지·미니앱 연동", status: "완료", priority: "보통", owner: "click", progress: 100, note: "공개 투표 페이지 배포 완료", updated: "12-18 01:30" },
+    ],
+  },
+  {
+    id: "research", name: "리서치·전략부", icon: "🔍", color: "#7C3AED", lead: "muse", support: ["pickle"],
+    mission: "유튜브/AI/디자인 리서치 및 학습 인덱스 정리, 신규 수익화 전략·시놉시스·팩트체크 설계",
+    updated: "12-20 02:05",
+    tasks: [
+      { title: "유튜브·AI·디자인 리서치 및 학습 인덱스 정리", status: "진행중", priority: "보통", owner: "muse", progress: 60, note: "주제별 학습 노트 인덱스 갱신", updated: "12-20 02:05" },
+      { title: "신규 수익화 전략·시놉시스·팩트체크 설계", status: "진행중", priority: "높음", owner: "muse", progress: 45, note: "수익화 트랙별 전략안·팩트체크", updated: "12-19 21:20" },
+      { title: "AI 도구·프롬프트 학습 노트 주제별 정리", status: "완료", priority: "보통", owner: "muse", progress: 100, note: "학습 자료 notes/ 인덱스 완료", updated: "12-18 18:10" },
+    ],
+  },
+  {
+    id: "marketing", name: "마케팅·영업부", icon: "📣", color: "#D97706", lead: "click", support: ["butjjang"],
+    mission: "비로그인 이벤트 매일 09:30 자동응모, 유튜브 쇼츠(영어/한국어), 당근/숨고/포스타입 외부 유입 퍼널",
+    updated: "12-20 03:30",
+    tasks: [
+      { title: "비로그인 이벤트 매일 09:30 자동응모 운영", status: "진행중", priority: "높음", owner: "click", progress: 80, note: "플랜비 자동응모 스케줄 유지", updated: "12-20 03:30" },
+      { title: "유튜브 쇼츠 운영 (상식vs비상식 · Common Sense vs Nonsense)", status: "진행중", priority: "보통", owner: "click", progress: 50, note: "영어·한국어 채널 주간 업로드", updated: "12-19 22:00" },
+      { title: "당근마켓·숨고·포스타입 외부 유입 퍼널 설계", status: "대기", priority: "보통", owner: "click", progress: 0, note: "숏폼 입문 특가·디자인 외주 소재 준비", updated: "12-19 15:10" },
+      { title: "픽셀 스튜디오 무료 이벤트·멘헤라 스티커 배포", status: "완료", priority: "보통", owner: "butjjang", progress: 100, note: "이벤트 글·스티커 배포 완료", updated: "12-18 14:40" },
+    ],
+  },
+  {
+    id: "content", name: "콘텐츠·제작부", icon: "🎨", color: "#DB2777", lead: "butjjang", support: ["muse"],
+    mission: "포스타입 야르 연재(《이별은, 계약서 마지막 장에》·외전), 20초 숏폼 드라마·컷신 시안, 캐릭터톡·SNS 웹툰 제작",
+    updated: "12-20 01:50",
+    tasks: [
+      { title: "포스타입 야르 29~48화 순차 발행", status: "진행중", priority: "높음", owner: "butjjang", progress: 65, note: "임시저장 완료분 순차 공개", updated: "12-20 01:50" },
+      { title: "20초 숏폼 드라마 컷신 시안 제작", status: "대기", priority: "보통", owner: "butjjang", progress: 0, note: "컷신 구성·대본 시안", updated: "12-19 19:30" },
+      { title: "캐릭터톡 8종 공개 등록", status: "완료", priority: "높음", owner: "butjjang", progress: 100, note: "강도현·백승호·뭉치 등 8종 공개", updated: "12-19 00:40" },
+      { title: "우비냥과 친구들 SNS 웹툰 1~3편 영상", status: "완료", priority: "보통", owner: "butjjang", progress: 100, note: "15초 영상·연회 BGM 적용", updated: "12-17 21:40" },
+    ],
+  },
+];
+
+let demoDeptId = null;
+let demoAddOpen = false;
+
+function demoTaskPct(t) { return t.status === "완료" ? 100 : t.status === "대기" ? 0 : t.progress; }
+function demoCounts(d) {
+  const tasks = d.tasks || [];
+  return {
+    "진행중": tasks.filter((t) => t.status === "진행중").length,
+    "대기": tasks.filter((t) => t.status === "대기").length,
+    "완료": tasks.filter((t) => t.status === "완료").length,
+  };
+}
+function demoProgress(d) {
+  const tasks = d.tasks || [];
+  return tasks.length ? Math.round(tasks.reduce((s, t) => s + demoTaskPct(t), 0) / tasks.length) : 0;
+}
+function demoAgent(agent) {
+  return `<span class="dept-agent ${agent}"><span class="avatar">${DEMO_AVATARS[agent] || agent}</span><span class="dept-agent-name">${DEMO_NAMES[agent] || agent}</span></span>`;
+}
+function demoProgressBar(pct, extra = "") {
+  const v = Math.max(0, Math.min(100, Number(pct) || 0));
+  return `<div class="dept-progress ${extra}"><div class="dept-progress-fill" style="width:${v}%"></div></div>`;
+}
+function demoRenderNav() {
+  $$("#dept-nav [data-dept-pct]").forEach((el) => {
+    const d = DEMO_DEPTS.find((x) => x.id === el.dataset.deptPct);
+    el.textContent = d ? `${demoProgress(d)}%` : "";
+  });
+}
+
+function demoRender(deptId) {
+  const depts = DEMO_DEPTS;
+  const dept = depts.find((d) => d.id === deptId) || depts[0];
+  demoDeptId = dept.id;
+  const all = depts.flatMap((d) => d.tasks);
+  const summary = {
+    total: all.length,
+    in_progress: all.filter((t) => t.status === "진행중").length,
+    waiting: all.filter((t) => t.status === "대기").length,
+    done: all.filter((t) => t.status === "완료").length,
+    progress: Math.round(all.reduce((s, t) => s + demoTaskPct(t), 0) / all.length),
+  };
+  demoRenderNav();
+  const kpi = [
+    ["전체 업무", summary.total, "건", `부서 ${depts.length}곳`, "ink"],
+    ["진행중", summary.in_progress, "건", "지금 굴러가는 업무", "doing"],
+    ["대기", summary.waiting, "건", "다음 차례", "waiting"],
+    ["완료", summary.done, "건", "끝난 업무", "done"],
+  ].map(([label, value, unit, sub, tone]) => `<div class="kpi-card tone-${tone}"><span class="kpi-label">${label}</span><strong class="kpi-value">${value}<small>${unit}</small></strong><span class="kpi-sub">${sub}</span></div>`).join("")
+    + `<div class="kpi-card tone-progress"><span class="kpi-label">전체 진행률</span><strong class="kpi-value">${summary.progress}%</strong>${demoProgressBar(summary.progress, "kpi-progress")}</div>`;
+
+  const cards = depts.map((d) => {
+    const c = demoCounts(d);
+    const pct = demoProgress(d);
+    const support = d.support.length ? `<span class="dept-card-support">+ ${d.support.map((a) => DEMO_NAMES[a]).join(" · ")}</span>` : "";
+    return `<button type="button" class="dept-card ${d.id}${d.id === dept.id ? " active" : ""}" style="--dc:${d.color}" data-dept-card="${d.id}" aria-pressed="${d.id === dept.id}">
+      <div class="dept-card-head"><span class="dept-card-name">${d.icon} ${d.name}</span><strong class="dept-card-pct">${pct}%</strong></div>
+      ${demoProgressBar(pct)}
+      <div class="dept-card-meta"><span class="cnt doing">진행중 ${c["진행중"]}</span><span class="cnt waiting">대기 ${c["대기"]}</span><span class="cnt done">완료 ${c["완료"]}</span></div>
+      <div class="dept-card-lead">${demoAgent(d.lead)}${support}</div>
+    </button>`;
+  }).join("");
+
+  const pct = demoProgress(dept);
+  const c = demoCounts(dept);
+  const tasks = dept.tasks.map((t, idx) => {
+    const sc = DEMO_STATUS_CLASS[t.status];
+    const tp = demoTaskPct(t);
+    const moves = ["대기", "진행중", "완료"].map((s) => `<button type="button" class="task-move${s === t.status ? " on" : ""}" data-move="${idx}" data-status="${s}"${s === t.status ? " disabled" : ""}>${s}</button>`).join("");
+    const note = t.note ? `<span class="task-note">${t.note}</span>` : "";
+    return `<div class="dept-task st-${sc}">
+      <div class="dept-task-top"><span class="task-status ${sc}">${t.status}</span>
+        <div class="dept-task-info"><strong class="dept-task-title">${t.title}</strong>
+          <div class="dept-task-meta"><span class="task-priority ${DEMO_PRIORITY_CLASS[t.priority]}">우선순위 ${t.priority}</span>${demoAgent(t.owner)}${note}</div>
+        </div><strong class="dept-task-pct">${tp}%</strong></div>
+      ${demoProgressBar(tp, "dept-task-bar")}
+      <div class="dept-task-bottom"><span class="dept-task-time">최근 기록 ${t.updated}</span><div class="dept-task-actions">${moves}</div></div>
+    </div>`;
+  }).join("");
+
+  const ownerOpts = [dept.lead, ...dept.support].map((a) => `<option value="${a}">${DEMO_NAMES[a]}</option>`).join("");
+  const addForm = demoAddOpen ? `<form class="dept-add-form" id="demo-add-form">
+      <input class="dept-add-title" type="text" maxlength="200" required placeholder="새 업무 제목 (${dept.name})">
+      <div class="dept-add-opts">
+        <select class="dept-add-priority"><option value="보통">보통</option><option value="높음">높음</option><option value="낮음">낮음</option></select>
+        <select class="dept-add-owner">${ownerOpts}</select>
+        <select class="dept-add-status"><option value="대기">대기</option><option value="진행중">진행중</option></select>
+        <button type="submit" class="dept-add-submit">추가</button>
+        <button type="button" class="tool" id="demo-add-cancel">취소</button>
+      </div>
+    </form>` : "";
+  const upcoming = DEMO_UPCOMING.map((m) => `<span class="dept-upcoming-chip ${m.id}"${m.note ? ` title="${m.note}"` : ""}><span class="avatar">${DEMO_AVATARS[m.id]}</span><strong>${m.name}</strong>${m.note ? `<span class="upcoming-note">${m.note}</span>` : ""}<small class="upcoming-badge">${m.badge}</small></span>`).join("");
+
+  const body = $("#dept-dash-body");
+  body.dataset.dept = dept.id;
+  body.style.setProperty("--dc", dept.color);
+  body.innerHTML = `
+    <div class="kpi-row">${kpi}</div>
+    <div class="dept-cards">${cards}</div>
+    <section class="dept-panel ${dept.id}" style="--dc:${dept.color}">
+      <div class="dept-panel-head">
+        <div class="dept-panel-title"><span class="dept-panel-icon">${dept.icon}</span>
+          <div class="dept-panel-titletext"><h2>${dept.name}</h2><p class="dept-mission">${dept.mission}</p></div>
+        </div>
+        <div class="dept-actions"><button type="button" class="dept-go" data-go="1">💬 이 부서에 바로 지시하기</button><button type="button" class="tool dept-close" data-close="1">✕ 대시보드 닫기</button></div>
+      </div>
+      <div class="dept-people"><span class="dept-people-label">주담당</span>${demoAgent(dept.lead)}${dept.support.map((a) => `<span class="dept-people-label support">지원</span>${demoAgent(a)}`).join("")}</div>
+      <div class="dept-panel-progress"><span class="dept-progress-label">부서 진행률</span>${demoProgressBar(pct, "dept-progress-lg")}<strong class="dept-progress-pct">${pct}%</strong></div>
+      <div class="dept-tasks-head"><span class="dept-tasks-title">업무 ${dept.tasks.length}개 · 진행중 ${c["진행중"]} · 대기 ${c["대기"]} · 완료 ${c["완료"]}</span><button type="button" class="tool dept-add-toggle${demoAddOpen ? " on" : ""}" data-add-toggle="1">${demoAddOpen ? "닫기" : "+ 새 업무 추가"}</button></div>
+      ${addForm}
+      <div class="dept-task-list">${tasks}</div>
+      <div class="dept-panel-foot">최근 갱신 ${dept.updated}</div>
+    </section>
+    <div class="dept-upcoming"><span class="dept-upcoming-label">추후 합류 예정</span>${upcoming}</div>`;
+}
+
+function demoSetDept(deptId) {
+  const inDept = !!deptId;
+  demoDeptId = inDept ? deptId : null;
+  demoAddOpen = false;
+  $("#room").classList.toggle("dept-view", inDept);
+  $("#workspace").hidden = inDept;
+  $("#dept-dashboard").hidden = !inDept;
+  $$("#dept-nav .dept-tab").forEach((tab) => {
+    const active = inDept ? tab.dataset.dept === demoDeptId : tab.dataset.view === "chat";
+    tab.classList.toggle("active", active);
+    if (tab.dataset.dept) tab.setAttribute("aria-pressed", String(active));
+    else if (active) tab.setAttribute("aria-current", "page");
+    else tab.removeAttribute("aria-current");
+  });
+  if (inDept) {
+    demoRender(demoDeptId);
+    $("#dept-dashboard").scrollTop = 0;
+  }
+}
+
+$$("#dept-nav .dept-tab").forEach((tab) => tab.addEventListener("click", () => {
+  if (tab.dataset.view === "chat") demoSetDept(null);
+  else demoSetDept(tab.dataset.dept);
+}));
+
+demoRenderNav();
+
+const demoBody = $("#dept-dash-body");
+demoBody.addEventListener("click", (event) => {
+  const target = event.target.closest("button");
+  if (!target) return;
+  if (target.dataset.deptCard) { demoSetDept(target.dataset.deptCard); return; }
+  if (target.dataset.close) { demoSetDept(null); return; }
+  if (target.dataset.addToggle) { demoAddOpen = !demoAddOpen; demoRender(demoDeptId); return; }
+  if (target.id === "demo-add-cancel") { demoAddOpen = false; demoRender(demoDeptId); return; }
+  if (target.dataset.go) {
+    const dept = DEMO_DEPTS.find((d) => d.id === demoDeptId) || DEMO_DEPTS[0];
+    const mention = DEMO_MENTION[dept.lead] || DEMO_NAMES[dept.lead];
+    demoSetDept(null);
+    const input = $("#input");
+    const tag = `@${mention} `;
+    if (!input.value.trim()) input.value = tag;
+    else if (!input.value.startsWith(tag)) input.value = tag + input.value;
+    input.focus();
+    $("#status-line").textContent = `${dept.name} 주담당 ${DEMO_NAMES[dept.lead]}에게 지시할 준비를 했어요. (데모 화면)`;
+    return;
+  }
+  if (target.dataset.move) {
+    const dept = DEMO_DEPTS.find((d) => d.id === demoDeptId);
+    const task = dept.tasks[Number(target.dataset.move)];
+    const status = target.dataset.status;
+    task.status = status;
+    task.progress = status === "완료" ? 100 : status === "대기" ? 0 : (task.progress > 0 && task.progress < 100 ? task.progress : 50);
+    task.updated = "12-20 04:15";
+    demoRender(demoDeptId);
+  }
+});
+demoBody.addEventListener("submit", (event) => {
+  if (event.target.id !== "demo-add-form") return;
+  event.preventDefault();
+  const dept = DEMO_DEPTS.find((d) => d.id === demoDeptId);
+  const title = event.target.querySelector(".dept-add-title").value.trim();
+  if (!title) return;
+  const status = event.target.querySelector(".dept-add-status").value;
+  dept.tasks.unshift({
+    title, status,
+    priority: event.target.querySelector(".dept-add-priority").value,
+    owner: event.target.querySelector(".dept-add-owner").value,
+    progress: status === "진행중" ? 50 : 0, note: "", updated: "12-20 04:15",
+  });
+  demoAddOpen = false;
+  demoRender(demoDeptId);
+});
 </script>
 </body>
 </html>
