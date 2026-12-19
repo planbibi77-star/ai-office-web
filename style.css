@@ -1656,9 +1656,10 @@ mark.mention {
 }
 
 @media (max-width: 768px) {
-  #dept-nav { padding: 6px 10px; gap: 5px; }
+  /* 좁은 화면에서는 5개 버튼이 가로 스크롤 없이 두 줄로 접혀 모두 보이게 */
+  #dept-nav { padding: 6px 10px; gap: 5px; flex-wrap: wrap; overflow-x: visible; }
   .dept-tab { padding: 4px 10px; font-size: 11.5px; }
-  .dept-nav-sep { height: 16px; }
+  .dept-nav-sep { display: none; }
   #dept-dashboard { padding: 8px 8px 18px; }
   .dept-dash { gap: 8px; }
 
