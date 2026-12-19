@@ -2,176 +2,246 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4F46E5">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <title>AI 비서실</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=20261218c">
+<link rel="stylesheet" href="style.css?v=20261220a">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="config.js?v=20261213k"></script>
 </head>
 <body>
+<div class="app-backdrop" aria-hidden="true"></div>
 
 <div id="login-gate">
-  <h1><span class="title-logos" aria-label="피클, 뮤즈 졸리, 그록봇"><img src="logo-pickle.png?v=2" alt="피클" title="피클"><img src="logo-muse-jolly.png" alt="뮤즈 졸리" title="뮤즈 졸리"><img src="logo-grokbot.png?v=3" alt="그록봇" title="그록봇"></span> AI 비서실</h1>
-  <p>대표님과 아홉 비서가 모이는 방입니다.</p>
-  <div id="google-btn"></div>
-  <p id="login-error" class="error"></p>
+  <div class="login-card">
+    <span class="login-eyebrow">AI WORKSPACE</span>
+    <h1><span class="title-logos" aria-label="피클, 뮤즈 졸리, 그록봇"><img src="logo-pickle.png?v=2" alt="피클" title="피클"><img src="logo-muse-jolly.png" alt="뮤즈 졸리" title="뮤즈 졸리"><img src="logo-grokbot.png?v=3" alt="그록봇" title="그록봇"></span>AI 비서실</h1>
+    <p class="login-sub">대표님과 다섯 비서 — <b>윙 · 똑똑이 · 플랜비 · 똑순이 · 버드</b>가<br>한 공간에서 회의하고 실행을 이어가는 워크스페이스</p>
+    <ul class="login-points">
+      <li><span class="lp-icon">💬</span><div><strong>자유 토론 · 순서제 회의</strong><small>진행 바와 발언 상태, 결론 카드로 흐름을 한눈에</small></div></li>
+      <li><span class="lp-icon">📎</span><div><strong>파일 · 사진 · 영상 공유</strong><small>끌어다 놓거나 붙여넣기만 하면 바로 첨부</small></div></li>
+      <li><span class="lp-icon">🔒</span><div><strong>허용 계정 · 24시간 세션</strong><small>지정된 Google 계정만 입장, 자동 로그인 지원</small></div></li>
+    </ul>
+    <div id="google-btn"></div>
+    <p id="login-error" class="error"></p>
+    <p class="login-foot">허용된 Google 계정으로만 로그인할 수 있습니다.</p>
+  </div>
 </div>
 
 <div id="room" hidden>
-  <header>
-    <h1><span class="title-logos" aria-label="피클, 뮤즈 졸리, 그록봇"><img src="logo-pickle.png?v=2" alt="피클" title="피클"><img src="logo-muse-jolly.png" alt="뮤즈 졸리" title="뮤즈 졸리"><img src="logo-grokbot.png?v=3" alt="그록봇" title="그록봇"></span> AI 비서실</h1>
-    <span id="who"></span>
-    <button id="logout" type="button">로그아웃</button>
+  <header id="room-header">
+    <div class="brand">
+      <span class="title-logos" aria-label="피클, 뮤즈 졸리, 그록봇"><img src="logo-pickle.png?v=2" alt="피클" title="피클"><img src="logo-muse-jolly.png" alt="뮤즈 졸리" title="뮤즈 졸리"><img src="logo-grokbot.png?v=3" alt="그록봇" title="그록봇"></span>
+      <div class="brand-text">
+        <h1>AI 비서실</h1>
+        <span class="brand-sub">5 AI Assistants Workspace</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <span id="who"></span>
+      <button id="logout" type="button">로그아웃</button>
+    </div>
   </header>
 
-  <section id="briefing" aria-label="아침 브리핑">
-    <button type="button" id="briefing-toggle" aria-expanded="true">
-      <span>☀️ 아침 브리핑</span><span id="briefing-arrow">▾</span>
-    </button>
-    <div id="briefing-grid">
-      <div class="brief-cell">
-        <h2>🗓️ 오늘 일정·할 일</h2>
-        <div class="brief-body" id="brief-today"></div>
+  <section id="team-roster" aria-label="비서 팀 현황">
+    <div class="roster-head">
+      <span class="roster-title">팀 현황</span>
+      <span class="roster-legend"><i class="dot active"></i>활동 중 <i class="dot"></i>대기</span>
+    </div>
+    <div class="roster-list">
+      <div class="roster-item pickle" data-agent="pickle">
+        <span class="avatar pickle">윙</span>
+        <div class="roster-info"><strong>윙</strong><small>총괄 · 실행</small></div>
+        <span class="roster-status" data-status="idle"><i class="dot"></i><span>대기</span></span>
       </div>
-      <div class="brief-cell">
-        <h2>✅ 새 결정</h2>
-        <div class="brief-body" id="brief-decisions"></div>
+      <div class="roster-item muse" data-agent="muse">
+        <span class="avatar muse">똑</span>
+        <div class="roster-info"><strong>똑똑이</strong><small>리서치 · 요약</small></div>
+        <span class="roster-status" data-status="idle"><i class="dot"></i><span>대기</span></span>
       </div>
-      <div class="brief-cell">
-        <h2>💬 진행 중 회의·대기</h2>
-        <div class="brief-body" id="brief-active"></div>
+      <div class="roster-item click" data-agent="click">
+        <span class="avatar click">플</span>
+        <div class="roster-info"><strong>플랜비</strong><small>기획 · 조율</small></div>
+        <span class="roster-status" data-status="idle"><i class="dot"></i><span>대기</span></span>
       </div>
-      <div class="brief-cell">
-        <h2>📝 어제 요약</h2>
-        <div class="brief-body" id="brief-yesterday"></div>
+      <div class="roster-item butjjang" data-agent="butjjang">
+        <span class="avatar butjjang">순</span>
+        <div class="roster-info"><strong>똑순이</strong><small>SNS · 창작</small></div>
+        <span class="roster-status" data-status="idle"><i class="dot"></i><span>대기</span></span>
+      </div>
+      <div class="roster-item bird" data-agent="bird">
+        <span class="avatar bird">버</span>
+        <div class="roster-info"><strong>버드</strong><small>신입 보조</small></div>
+        <span class="roster-status" data-status="idle"><i class="dot"></i><span>대기</span></span>
       </div>
     </div>
   </section>
 
-  <section id="conclusion" aria-label="최신 결론 카드" hidden>
-    <button type="button" id="conclusion-toggle" aria-expanded="false">
-      <span>📌 결론 카드</span>
-      <span id="conclusion-approval" hidden>⚠️ 대표님 승인 필요</span>
-      <span id="conclusion-summary"></span>
-      <span id="conclusion-meta"></span>
-      <span id="conclusion-arrow">▸</span>
-    </button>
-    <div id="conclusion-grid" hidden>
-      <div class="concl-cell">
-        <h2>✅ 결정된 것</h2>
-        <div class="concl-body" id="concl-decided"></div>
-      </div>
-      <div class="concl-cell">
-        <h2>⏸️ 보류된 것</h2>
-        <div class="concl-body" id="concl-held"></div>
-      </div>
-      <div class="concl-cell">
-        <h2>👤 담당자</h2>
-        <div class="concl-body" id="concl-owners"></div>
-      </div>
-      <div class="concl-cell">
-        <h2>🙋 대표님 승인 필요 여부</h2>
-        <div class="concl-body" id="concl-approval"></div>
-      </div>
-    </div>
-    <p id="conclusion-missing" hidden>⚠️ 결론 카드 미작성 — 방금 끝난 회의의 결론 카드가 아직 없어요.</p>
-  </section>
+  <div id="workspace">
+    <div id="left-col">
+      <section id="briefing" aria-label="아침 브리핑">
+        <button type="button" id="briefing-toggle" aria-expanded="true">
+          <span class="section-title">☀️ 아침 브리핑</span><span id="briefing-arrow" class="arrow">▾</span>
+        </button>
+        <div id="briefing-grid">
+          <div class="brief-cell">
+            <h2>🗓️ 오늘 일정·할 일</h2>
+            <div class="brief-body" id="brief-today"></div>
+          </div>
+          <div class="brief-cell">
+            <h2>✅ 새 결정</h2>
+            <div class="brief-body" id="brief-decisions"></div>
+          </div>
+          <div class="brief-cell">
+            <h2>💬 진행 중 회의·대기</h2>
+            <div class="brief-body" id="brief-active"></div>
+          </div>
+          <div class="brief-cell">
+            <h2>📝 어제 요약</h2>
+            <div class="brief-body" id="brief-yesterday"></div>
+          </div>
+        </div>
+      </section>
 
-  <section id="agendas" aria-label="주제별 안건 리스트">
-    <div id="agenda-head">
-      <button type="button" id="agenda-toggle" aria-expanded="true"
-              aria-controls="agenda-body">
-        <span>🗂️ 안건</span>
-        <span id="agenda-count"></span>
-        <span id="agenda-arrow">▾</span>
-      </button>
-      <span id="agenda-selected" hidden></span>
+      <section id="conclusion" aria-label="최신 결론 카드" hidden>
+        <button type="button" id="conclusion-toggle" aria-expanded="false">
+          <span class="section-title">📌 결론 카드</span>
+          <span id="conclusion-approval" hidden>⚠️ 승인 필요</span>
+          <span id="conclusion-summary"></span>
+          <span id="conclusion-meta"></span>
+          <span id="conclusion-arrow" class="arrow">▸</span>
+        </button>
+        <div id="conclusion-grid" hidden>
+          <div class="concl-cell">
+            <h2>✅ 결정된 것</h2>
+            <div class="concl-body" id="concl-decided"></div>
+          </div>
+          <div class="concl-cell">
+            <h2>⏸️ 보류된 것</h2>
+            <div class="concl-body" id="concl-held"></div>
+          </div>
+          <div class="concl-cell">
+            <h2>👤 담당자</h2>
+            <div class="concl-body" id="concl-owners"></div>
+          </div>
+          <div class="concl-cell">
+            <h2>🙋 대표님 승인 필요</h2>
+            <div class="concl-body" id="concl-approval"></div>
+          </div>
+        </div>
+        <p id="conclusion-missing" hidden>⚠️ 결론 카드 미작성 — 방금 끝난 회의의 결론 카드가 아직 없어요.</p>
+      </section>
+
+      <section id="agendas" aria-label="주제별 안건 리스트">
+        <div id="agenda-head">
+          <button type="button" id="agenda-toggle" aria-expanded="true" aria-controls="agenda-body">
+            <span class="section-title">🗂️ 안건</span>
+            <span id="agenda-count"></span>
+            <span id="agenda-arrow" class="arrow">▾</span>
+          </button>
+          <span id="agenda-selected" hidden></span>
+        </div>
+        <div id="agenda-body">
+          <ul id="agenda-list"></ul>
+          <form id="agenda-form">
+            <input id="agenda-input" type="text" maxlength="300" placeholder="새 안건 제목을 입력하세요">
+            <button type="submit" id="agenda-add">+ 추가</button>
+          </form>
+        </div>
+      </section>
     </div>
-    <div id="agenda-body">
-      <ul id="agenda-list"></ul>
-      <form id="agenda-form">
-        <input id="agenda-input" type="text" maxlength="300"
-               placeholder="새 안건 제목을 입력하세요">
-        <button type="submit" id="agenda-add">안건 추가</button>
+
+    <div id="right-col">
+      <div id="controls-toggle-bar">
+        <button type="button" id="controls-toggle" aria-expanded="true" aria-controls="controls">⚙️ <span id="controls-toggle-label">설정 숨기기</span> <span id="controls-arrow">▾</span></button>
+      </div>
+
+      <section id="controls" aria-label="대화 설정">
+        <div class="row" id="participant-row" aria-label="참가 비서 선택">
+          <span class="label">참가</span>
+          <button type="button" class="toggle pickle on" data-agent="pickle"><span class="toggle-avatar">윙</span>윙</button>
+          <button type="button" class="toggle muse on" data-agent="muse"><span class="toggle-avatar">똑</span>똑똑이</button>
+          <button type="button" class="toggle click on" data-agent="click"><span class="toggle-avatar">플</span>플랜비</button>
+          <button type="button" class="toggle butjjang on" data-agent="butjjang"><span class="toggle-avatar">순</span>똑순이</button>
+          <button type="button" class="toggle bird on" data-agent="bird"><span class="toggle-avatar">버</span>버드</button>
+        </div>
+        <div class="row" id="mode-row" aria-label="대화 방식">
+          <span class="label">방식</span>
+          <button type="button" id="mode-meeting" class="mode on">🤝 전체 회의</button>
+          <button type="button" class="mode one-on-one" data-agent="pickle">윙 1:1</button>
+          <button type="button" class="mode one-on-one" data-agent="muse">똑똑이 1:1</button>
+          <button type="button" class="mode one-on-one" data-agent="click">플랜비 1:1</button>
+          <button type="button" class="mode one-on-one" data-agent="butjjang">똑순이 1:1</button>
+          <button type="button" class="mode one-on-one" data-agent="bird">버드 1:1</button>
+        </div>
+        <div class="row" id="discussion-row" aria-label="회의 방식">
+          <span class="label">토론</span>
+          <button type="button" class="discuss on" data-discuss="free">자유 토론</button>
+          <button type="button" class="discuss" data-discuss="round">순서제</button>
+        </div>
+        <div class="row" id="turn-row" aria-label="회의 턴 수">
+          <span class="label">상한</span>
+          <button type="button" class="pill" data-turns="4">4</button>
+          <button type="button" class="pill" data-turns="6">6</button>
+          <button type="button" class="pill" data-turns="8">8</button>
+          <button type="button" class="pill on" data-turns="12">12</button>
+          <button type="button" class="pill" data-turns="20">20</button>
+          <button type="button" class="pill" data-turns="30">30</button>
+          <button type="button" id="extend-btn" hidden>+4 연장</button>
+          <button type="button" id="end-btn" hidden>회의 종료</button>
+        </div>
+        <div class="row" id="record-row" aria-label="대화 기록">
+          <span class="label">기록</span>
+          <button type="button" id="save-btn" class="tool">💾 대화 저장</button>
+          <button type="button" id="summarize-btn" class="tool">📝 요약하기</button>
+          <button type="button" id="clear-btn" class="tool danger">🧹 화면 비우기</button>
+        </div>
+      </section>
+
+      <section id="meeting-bar" hidden aria-live="polite">
+        <div class="meeting-top">
+          <span class="meeting-chip" id="meeting-mode">자유 토론</span>
+          <div class="meeting-participants" id="meeting-participants"></div>
+          <span class="meeting-count" id="meeting-count"></span>
+        </div>
+        <div class="meeting-progress"><div class="meeting-progress-fill" id="meeting-progress-fill"></div></div>
+        <p class="meeting-topic" id="meeting-topic"></p>
+        <div class="meeting-state" id="meeting-state"></div>
+      </section>
+
+      <main id="feed" aria-live="polite"></main>
+      <p id="status-line" role="status"></p>
+
+      <div id="reply-bar" hidden>
+        <span id="reply-bar-text"></span>
+        <button type="button" id="reply-cancel">✕ 답글 취소</button>
+      </div>
+
+      <div id="attach-bar" hidden></div>
+
+      <form id="composer">
+        <div id="mention-chips" aria-label="빠른 멘션">
+          <span class="mention-label">@</span>
+          <button type="button" class="mention-chip pickle" data-mention="윙">윙</button>
+          <button type="button" class="mention-chip muse" data-mention="똑똑이">똑똑이</button>
+          <button type="button" class="mention-chip click" data-mention="플랜비">플랜비</button>
+          <button type="button" class="mention-chip butjjang" data-mention="똑순이">똑순이</button>
+          <button type="button" class="mention-chip bird" data-mention="버드">버드</button>
+        </div>
+        <div class="composer-row">
+          <button type="button" id="attach-btn" title="파일·사진·영상 첨부 (사진 10MB · 영상 50MB · 파일 20MB)">📎</button>
+          <input type="file" id="file-input" multiple hidden>
+          <textarea id="input" rows="2" placeholder="지시를 입력하세요. 회의 중에도 끼어들 수 있어요. 파일은 끌어다 놓거나 붙여넣어도 됩니다."></textarea>
+          <button type="submit" id="send-btn">보내기</button>
+        </div>
       </form>
     </div>
-  </section>
-
-  <div id="controls-toggle-bar">
-    <button type="button" id="controls-toggle" aria-expanded="true" aria-controls="controls">⚙️ 설정 숨기기 <span id="controls-arrow">▾</span></button>
   </div>
-
-  <section id="controls">
-    <div class="row" id="participant-row" aria-label="참가 비서 선택">
-      <span class="label">참가</span>
-      <button type="button" class="toggle muse on" data-agent="muse">똑똑이</button>
-      <button type="button" class="toggle pickle on" data-agent="pickle">윙</button>
-      <button type="button" class="toggle rok" data-agent="rok">록비서</button>
-      <button type="button" class="toggle click on" data-agent="click">플랜비</button>
-      <button type="button" class="toggle butjjang on" data-agent="butjjang">똑순이</button>
-      <button type="button" class="toggle bird on" data-agent="bird">버드</button>
-      <button type="button" class="toggle gemini" data-agent="gemini">제미나이</button>
-      <button type="button" class="toggle claude" data-agent="claude">클로드</button>
-      <button type="button" class="toggle gpt" data-agent="gpt">챗지피티</button>
-    </div>
-    <div class="row" aria-label="대화 방식">
-      <span class="label">방식</span>
-      <button type="button" id="mode-meeting" class="mode on">🤝 전체 회의</button>
-      <button type="button" class="mode one-on-one" data-agent="muse">똑똑이 1:1</button>
-      <button type="button" class="mode one-on-one" data-agent="pickle">윙 1:1</button>
-      <button type="button" class="mode one-on-one" data-agent="rok">록비서 1:1</button>
-      <button type="button" class="mode one-on-one" data-agent="click">플랜비 1:1</button>
-      <button type="button" class="mode one-on-one" data-agent="butjjang">똑순이 1:1</button>
-      <button type="button" class="mode one-on-one" data-agent="bird">버드 1:1</button>
-      <button type="button" class="mode one-on-one" data-agent="gemini">제미나이 1:1</button>
-      <button type="button" class="mode one-on-one" data-agent="claude">클로드 1:1</button>
-      <button type="button" class="mode one-on-one" data-agent="gpt">챗지피티 1:1</button>
-    </div>
-    <div class="row" id="discussion-row" aria-label="회의 방식">
-      <span class="label">토론</span>
-      <button type="button" class="discuss on" data-discuss="free">자유 토론</button>
-      <button type="button" class="discuss" data-discuss="round">순서제</button>
-    </div>
-    <div class="row" id="turn-row" aria-label="회의 턴 수">
-      <span class="label">상한</span>
-      <button type="button" class="pill" data-turns="4">4</button>
-      <button type="button" class="pill" data-turns="6">6</button>
-      <button type="button" class="pill" data-turns="8">8</button>
-      <button type="button" class="pill on" data-turns="12">12</button>
-      <button type="button" class="pill" data-turns="20">20</button>
-      <button type="button" class="pill" data-turns="30">30</button>
-      <button type="button" id="extend-btn" hidden>+4 연장</button>
-      <button type="button" id="end-btn" hidden>회의 종료</button>
-    </div>
-    <div class="row" id="record-row" aria-label="대화 기록">
-      <span class="label">기록</span>
-      <button type="button" id="save-btn" class="tool">💾 대화 저장</button>
-      <button type="button" id="summarize-btn" class="tool">📝 요약하기</button>
-      <button type="button" id="clear-btn" class="tool danger">🧹 화면 비우기</button>
-    </div>
-  </section>
-
-  <main id="feed" aria-live="polite"></main>
-  <p id="status-line"></p>
-
-  <div id="reply-bar" hidden>
-    <span id="reply-bar-text"></span>
-    <button type="button" id="reply-cancel">✕ 답글 취소</button>
-  </div>
-
-  <div id="attach-bar" hidden></div>
-
-  <form id="composer">
-    <button type="button" id="attach-btn" title="파일·사진·영상 첨부 (사진 10MB · 영상 50MB · 파일 20MB)">📎</button>
-    <input type="file" id="file-input" multiple hidden>
-    <textarea id="input" rows="2" placeholder="지시를 입력하세요. 회의 중에도 끼어들 수 있습니다. 파일은 끌어다 놓거나 붙여넣어도 돼요."></textarea>
-    <button type="submit" id="send-btn">보내기</button>
-  </form>
 </div>
 
-<script src="app.js?v=20261218c"></script>
+<script src="app.js?v=20261220a"></script>
 </body>
 </html>

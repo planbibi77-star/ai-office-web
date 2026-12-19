@@ -1,8 +1,12 @@
 "use strict";
 
 const CONFIG = window.AI_OFFICE_CONFIG;
-const NAMES = { web: "대표님", muse: "똑똑이", pickle: "윙", rok: "록비서", click: "플랜비", butjjang: "똑순이", bird: "버드", gemini: "제미나이", claude: "클로드", gpt: "챗지피티" };
-const AVATARS = { web: "👑", muse: "🟣", pickle: "🟢", rok: "🔵", click: "🟠", butjjang: "💜", bird: "🐦", gemini: "🔷", claude: "🧡", gpt: "🤖" };
+// 현재 5인 체제. 구 슬롯(rok·gemini·claude·gpt)은 과거 기록 표시 호환용으로만 남긴다.
+const CORE_AGENTS = ["pickle", "muse", "click", "butjjang", "bird"];
+const LEGACY_AGENTS = ["rok", "gemini", "claude", "gpt"];
+const NAMES = { web: "대표님", pickle: "윙", muse: "똑똑이", click: "플랜비", butjjang: "똑순이", bird: "버드", rok: "록비서", gemini: "제미나이", claude: "클로드", gpt: "챗지피티" };
+const AVATARS = { web: "👑", pickle: "윙", muse: "똑", click: "플", butjjang: "순", bird: "버", rok: "록", gemini: "제", claude: "클", gpt: "지" };
+const AGENT_ROLES = { web: "지시", pickle: "총괄·실행", muse: "리서치·요약", click: "기획·조율", butjjang: "SNS·창작", bird: "신입 보조", rok: "구 슬롯", gemini: "구 슬롯", claude: "구 슬롯", gpt: "구 슬롯" };
 
 const SESSION_KEY = "ai-office-session";
 
@@ -209,7 +213,15 @@ function selectedParticipants() {
 
 // ------------------------------------------------------------------ 피드
 
-function setStatus(text) { $("#status-line").textContent = text; }
+function setStatus(text) {
+  const el = $("#status-line");
+  el.textContent = text || "";
+  clearTimeout(statusTimer);
+  if (text) statusTimer = setTimeout(() => {
+    if (el.textContent === text) el.textContent = "";
+  }, 12000);
+}
+let statusTimer = null;
 
 function renderFeed(data) {
   lastItems = data.items || [];
@@ -219,6 +231,10 @@ function renderFeed(data) {
   const feed = $("#feed");
   const nearBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 120;
   feed.innerHTML = "";
+
+  if (!lastItems.length && !(data.active_meetings || []).length) {
+    feed.appendChild(emptyFeed());
+  }
 
   for (const item of data.items) {
     if (item.kind === "conclusion") {
@@ -240,27 +256,125 @@ function renderFeed(data) {
   activeMeetingId = active.length ? active[active.length - 1].meeting_id : null;
   $("#extend-btn").hidden = !activeMeetingId;
   $("#end-btn").hidden = !activeMeetingId;
-  if (active.length) {
-    const m = active[active.length - 1];
-    const names = m.participants.map((p) => NAMES[p]).join(" · ");
-    if (m.mode === "free") {
-      const queue = (m.claim_queue || []).map((p) => `✋ ${NAMES[p]}`).join(" → ");
-      const mentioned = (m.mentioned || []).map((p) => `@${NAMES[p]}`).join(" ");
-      let state = queue ? `발언 큐: ${queue}` :
-        (mentioned ? `${mentioned} 지목 대기 중` : "손들기 대기 중");
-      setStatus(`💬 자유 토론 (${names}, 발언 ${m.speech_count || 0}/${m.meeting_turns}) — ${state}`);
-    } else {
-      setStatus(`🤝 순서제 회의 (${names}, 최대 ${m.meeting_turns}턴) — 다음 답변을 기다려요`);
-    }
-  } else {
-    setStatus("");
-  }
+  renderMeetingBar(data);
+  renderRoster(data);
   if (nearBottom) feed.scrollTop = feed.scrollHeight;
 
   const unacked = data.items.filter((i) => !i.acked && i.status === "done").map((i) => i.id);
   if (unacked.length) {
     api("/api/chat/ack", { method: "POST", body: JSON.stringify({ ids: unacked }) })
       .catch(() => {});
+  }
+}
+
+function emptyFeed() {
+  const box = document.createElement("div");
+  box.className = "feed-empty";
+  box.innerHTML = `<div class="feed-empty-icon">💬</div>
+    <h2>아직 대화가 없어요</h2>
+    <p>아래 입력창에 지시를 적고 <b>보내기</b>를 누르면 다섯 비서가 회의를 시작합니다.</p>
+    <div class="feed-empty-tips"><span>@똑똑이 요약해줘</span><span>@윙 진행 상황 알려줘</span><span>@플랜비 일정 정리해줘</span></div>`;
+  return box;
+}
+
+// 비서별 활동 상태: 대기 / 응답 대기 / 회의 참여 / 지목 / 손들기
+function renderRoster(data) {
+  const statuses = {};
+  for (const agent of CORE_AGENTS) statuses[agent] = { state: "idle", label: "대기" };
+  const pendingCounts = {};
+  for (const item of data.items || []) {
+    if (item.status === "pending" && CORE_AGENTS.includes(item.source)) {
+      pendingCounts[item.source] = (pendingCounts[item.source] || 0) + 1;
+    }
+  }
+  const active = data.active_meetings || [];
+  const meeting = active.length ? active[active.length - 1] : null;
+  for (const agent of CORE_AGENTS) {
+    const st = statuses[agent];
+    if (pendingCounts[agent]) {
+      st.state = "pending";
+      st.label = "응답 준비 중";
+      continue;
+    }
+    if (!meeting) continue;
+    const queue = meeting.claim_queue || [];
+    const idx = queue.indexOf(agent);
+    if (idx >= 0) {
+      st.state = "claim";
+      st.label = `손들기 ${idx + 1}번째`;
+    } else if ((meeting.mentioned || []).includes(agent)) {
+      st.state = "mentioned";
+      st.label = "지목됨";
+    } else if ((meeting.participants || []).includes(agent)) {
+      st.state = "meeting";
+      st.label = "회의 참여 중";
+    }
+  }
+  $$("#team-roster .roster-item").forEach((el) => {
+    const st = statuses[el.dataset.agent];
+    if (!st) return;
+    const pill = el.querySelector(".roster-status");
+    if (!pill) return;
+    pill.dataset.status = st.state;
+    const label = pill.querySelector("span");
+    if (label) label.textContent = st.label;
+  });
+}
+
+// 진행 중 회의 진행 바 (자유 토론 발언 수 / 순서제 턴)
+function renderMeetingBar(data) {
+  const bar = $("#meeting-bar");
+  const active = data.active_meetings || [];
+  if (!active.length) {
+    bar.hidden = true;
+    return;
+  }
+  const m = active[active.length - 1];
+  bar.hidden = false;
+  const modeEl = $("#meeting-mode");
+  modeEl.textContent = m.mode === "free" ? "자유 토론" : "순서제 회의";
+  modeEl.dataset.mode = m.mode || "free";
+  const parts = $("#meeting-participants");
+  parts.innerHTML = "";
+  for (const p of m.participants || []) {
+    const chip = document.createElement("span");
+    chip.className = `mp-chip ${p}`;
+    const av = document.createElement("span");
+    av.className = "mp-avatar";
+    av.textContent = AVATARS[p] || (NAMES[p] || p).slice(0, 1);
+    const nm = document.createElement("span");
+    nm.textContent = NAMES[p] || p;
+    chip.append(av, nm);
+    parts.appendChild(chip);
+  }
+  const pendingTurns = lastItems
+    .filter((i) => i.meeting_id === m.meeting_id && i.turn_index)
+    .map((i) => i.turn_index);
+  const current = m.mode === "round"
+    ? Math.max(0, ...pendingTurns)
+    : (m.speech_count || 0);
+  const total = m.meeting_turns || 0;
+  $("#meeting-count").textContent = m.mode === "round"
+    ? `턴 ${current}/${total}` : `발언 ${current}/${total}`;
+  const pct = total ? Math.min(100, Math.max(4, Math.round(current / total * 100))) : 0;
+  $("#meeting-progress-fill").style.width = `${pct}%`;
+  $("#meeting-topic").textContent = m.topic || "";
+  const stateEl = $("#meeting-state");
+  stateEl.innerHTML = "";
+  const addChip = (text, kind) => {
+    const chip = document.createElement("span");
+    chip.className = `state-chip ${kind}`;
+    chip.textContent = text;
+    stateEl.appendChild(chip);
+  };
+  if ((m.mode || "free") === "free") {
+    (m.claim_queue || []).forEach((p, i) => addChip(`✋ ${i + 1} ${NAMES[p] || p}`, "claim"));
+    (m.mentioned || []).forEach((p) => addChip(`@${NAMES[p] || p} 지목`, "mention"));
+    if (!(m.claim_queue || []).length && !(m.mentioned || []).length) {
+      addChip(m.waiting_for_claim ? "손들기 대기 중" : "발언 진행 중", "idle");
+    }
+  } else {
+    addChip("다음 차례 답변을 기다리는 중", "idle");
   }
 }
 
@@ -308,13 +422,38 @@ function clearReplyTarget() {
 
 $("#reply-cancel").addEventListener("click", clearReplyTarget);
 
+function fmtClock(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 function bubble(source, text, item, pending = false) {
   const wrap = document.createElement("div");
   wrap.className = `msg ${source}`;
+  const avatar = document.createElement("span");
+  avatar.className = `avatar ${source}`;
+  avatar.textContent = AVATARS[source] || (NAMES[source] || source).slice(0, 1);
   const inner = document.createElement("div");
+  inner.className = "msg-body";
   const meta = document.createElement("div");
   meta.className = "meta";
-  meta.textContent = `${AVATARS[source]} ${NAMES[source]}`;
+  const name = document.createElement("span");
+  name.className = "name";
+  name.textContent = NAMES[source] || source;
+  const role = document.createElement("span");
+  role.className = "role";
+  role.textContent = AGENT_ROLES[source] || "비서";
+  meta.append(name, role);
+  const at = source === "web" ? item.created_at : (item.replied_at || item.created_at);
+  if (at && !pending) {
+    const time = document.createElement("span");
+    time.className = "time";
+    time.textContent = fmtClock(at);
+    meta.appendChild(time);
+  }
   if (item.turn_index && item.meeting_turns > 1) {
     const badge = document.createElement("span");
     badge.className = "badge";
@@ -338,7 +477,7 @@ function bubble(source, text, item, pending = false) {
   const attached = attachmentBlock(item);
   if (attached) body.appendChild(attached);
   inner.append(meta, body);
-  wrap.appendChild(inner);
+  wrap.append(avatar, inner);
   return wrap;
 }
 
@@ -394,6 +533,7 @@ function attachmentBlock(item) {
       link.href = url;
       link.target = "_blank";
       link.rel = "noopener";
+      link.className = "attach-preview";
       const img = document.createElement("img");
       img.src = url;
       img.alt = meta.filename;
@@ -411,8 +551,23 @@ function attachmentBlock(item) {
     } else {
       const link = document.createElement("a");
       link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener";
       link.className = "attach-file";
-      link.textContent = `📄 ${meta.filename} (${fmtSize(meta.size)}) 다운로드`;
+      const icon = document.createElement("span");
+      icon.className = "attach-icon";
+      icon.textContent = "📄";
+      const info = document.createElement("span");
+      info.className = "attach-info";
+      const fname = document.createElement("strong");
+      fname.textContent = meta.filename;
+      const sub = document.createElement("small");
+      sub.textContent = `파일 · ${fmtSize(meta.size)}`;
+      info.append(fname, sub);
+      const dl = document.createElement("span");
+      dl.className = "attach-dl";
+      dl.textContent = "다운로드 ↓";
+      link.append(icon, info, dl);
       wrap.appendChild(link);
     }
   }
@@ -426,8 +581,16 @@ function renderAttachBar() {
   for (const meta of pendingAttachments) {
     const chip = document.createElement("span");
     chip.className = "attach-chip";
+    if (meta.kind === "image" && meta.url) {
+      const img = document.createElement("img");
+      img.src = CONFIG.RELAY_URL + meta.url;
+      img.alt = meta.filename;
+      chip.appendChild(img);
+    }
     const icon = meta.kind === "image" ? "🖼️" : meta.kind === "video" ? "🎬" : "📄";
-    chip.textContent = `${icon} ${meta.filename} (${fmtSize(meta.size)})`;
+    const label = document.createElement("span");
+    label.textContent = `${icon} ${meta.filename} (${fmtSize(meta.size)})`;
+    chip.appendChild(label);
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "attach-remove";
@@ -685,7 +848,7 @@ if (briefingPref === "1" || (briefingPref === null && window.matchMedia("(max-wi
 function setControlsHidden(hidden) {
   $("#controls").hidden = hidden;
   $("#controls-toggle").setAttribute("aria-expanded", String(!hidden));
-  $("#controls-toggle").firstChild.textContent = hidden ? "⚙️ 설정 보이기 " : "⚙️ 설정 숨기기 ";
+  $("#controls-toggle-label").textContent = hidden ? "설정 보이기" : "설정 숨기기";
   $("#controls-arrow").textContent = hidden ? "▸" : "▾";
 }
 $("#controls-toggle").addEventListener("click", () => {
@@ -694,6 +857,19 @@ $("#controls-toggle").addEventListener("click", () => {
   localStorage.setItem("ai-office-controls-hidden", hidden ? "1" : "");
 });
 if (localStorage.getItem("ai-office-controls-hidden") === "1") setControlsHidden(true);
+
+// 빠른 멘션 칩: 입력창 커서 자리에 @이름 추가
+$$(".mention-chip").forEach((btn) =>
+  btn.addEventListener("click", () => {
+    const input = $("#input");
+    const insert = `@${btn.dataset.mention} `;
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? input.value.length;
+    input.value = input.value.slice(0, start) + insert + input.value.slice(end);
+    const pos = start + insert.length;
+    input.setSelectionRange(pos, pos);
+    input.focus();
+  }));
 
 // ------------------------------------------------------------------ 기록 (저장·요약·비우기)
 
