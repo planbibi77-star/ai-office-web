@@ -856,7 +856,10 @@ $("#controls-toggle").addEventListener("click", () => {
   setControlsHidden(hidden);
   localStorage.setItem("ai-office-controls-hidden", hidden ? "1" : "");
 });
-if (localStorage.getItem("ai-office-controls-hidden") === "1") setControlsHidden(true);
+// 설정 패널(참가·방식·토론·상한·기록) 숨기기: 대화 공간을 넓히려 기본은 접힘,
+// 펼침/접힘 선택은 기기에 유지한다.
+const controlsPref = localStorage.getItem("ai-office-controls-hidden");
+setControlsHidden(controlsPref === null ? true : controlsPref === "1");
 
 // 빠른 멘션 칩: 입력창 커서 자리에 @이름 추가
 $$(".mention-chip").forEach((btn) =>

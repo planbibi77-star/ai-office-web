@@ -796,7 +796,7 @@ button.tool:disabled { opacity: .45; cursor: default; }
   font-weight: 600;
   padding: 0 4px;
 }
-.msg.web .meta { flex-direction: row-reverse; }
+.msg.web .meta { /* 오른쪽 정렬은 msg-body align-items로 처리 */ }
 .meta .name { color: var(--c); font-weight: 800; font-size: 12.5px; }
 .meta .role {
   font-size: 9.5px;
