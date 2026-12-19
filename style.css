@@ -84,7 +84,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .click    { --c: var(--c-click);    --c-soft: var(--c-click-soft); }
 .butjjang { --c: var(--c-butjjang); --c-soft: var(--c-butjjang-soft); }
 .bird     { --c: var(--c-bird);     --c-soft: var(--c-bird-soft); }
-/* 추후 연결 3인(제미나이·지피티·코덱스) */
+/* 추후 연결 4인(버드·제미나이·지피티·코덱스) */
 .gemini   { --c: var(--c-gemini);   --c-soft: var(--c-gemini-soft); }
 .gpt      { --c: var(--c-gpt);      --c-soft: var(--c-gpt-soft); }
 .codex    { --c: var(--c-codex);    --c-soft: var(--c-codex-soft); }
@@ -302,7 +302,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .roster-info strong { font-size: 12.5px; color: var(--ink); font-weight: 800; white-space: nowrap; }
 .roster-info strong .alias { font-size: 10.5px; font-weight: 700; color: var(--muted); margin-left: 2px; letter-spacing: -0.02em; }
 .roster-info small { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* 상단 팀 현황 아래 '추후 연결' 줄: 제미나이·지피티·코덱스 */
+/* 상단 팀 현황 아래 '추후 연결' 줄: 버드·제미나이·지피티·코덱스 */
 .roster-upcoming {
   display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
   max-width: 1360px; margin: 6px auto 0; padding-top: 6px;
@@ -727,7 +727,7 @@ button.tool:disabled { opacity: .45; cursor: default; }
 #participant-row button, #mode-row button { flex: none; }
 .row-sep { flex: none; width: 1px; height: 18px; background: var(--line-strong); margin: 0 2px; border-radius: 2px; }
 .chip-sep { flex: none; width: 1px; height: 14px; background: var(--line-strong); margin: 0 2px; border-radius: 2px; }
-/* 추후 연결 3인: 기본 OFF(점선 테두리), 켜면 다른 비서처럼 활성화 */
+/* 추후 연결 4인: 기본 OFF(점선 테두리), 켜면 다른 비서처럼 활성화 */
 button.toggle.standby, button.mode.standby { border-style: dashed; }
 button.toggle.standby:not(.on), button.mode.standby:not(.on) { color: var(--muted); }
 button.toggle.standby.on, button.mode.standby.on { border-style: solid; }

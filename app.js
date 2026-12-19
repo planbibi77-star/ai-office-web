@@ -1,10 +1,10 @@
 "use strict";
 
 const CONFIG = window.AI_OFFICE_CONFIG;
-// 기본 참가는 현재 5인. 추후 연결 3인(gemini·gpt·codex)은 정식 슬롯(토글 OFF 기본, 언제든 켜서 사용).
+// 기본 참가는 현재 4인. 추후 연결 4인(bird·gemini·gpt·codex)은 정식 슬롯(토글 OFF 기본, 언제든 켜서 사용).
 // 구 슬롯(rok·claude)은 과거 기록 표시 호환용으로만 남긴다.
-const CORE_AGENTS = ["pickle", "muse", "click", "butjjang", "bird"];
-const STANDBY_AGENTS = ["gemini", "gpt", "codex"];
+const CORE_AGENTS = ["pickle", "muse", "click", "butjjang"];
+const STANDBY_AGENTS = ["bird", "gemini", "gpt", "codex"];
 const LEGACY_AGENTS = ["rok", "claude"];
 const ROSTER_AGENTS = [...CORE_AGENTS, ...STANDBY_AGENTS];
 // 사용자 지시(2026-12-20): 붓짱=뮤즈(뮤즈1)와 겹치지 않게 똑똑이(뮤즈1), 똑순이(뮤즈2), 플랜비(피클2)로 병기.
@@ -281,12 +281,12 @@ function emptyFeed() {
   box.className = "feed-empty";
   box.innerHTML = `<div class="feed-empty-icon">💬</div>
     <h2>아직 대화가 없어요</h2>
-    <p>아래 입력창에 지시를 적고 <b>보내기</b>를 누르면 다섯 비서가 회의를 시작합니다.</p>
+    <p>아래 입력창에 지시를 적고 <b>보내기</b>를 누르면 네 비서가 회의를 시작합니다.</p>
     <div class="feed-empty-tips"><span>@똑똑이 요약해줘</span><span>@윙 진행 상황 알려줘</span><span>@플랜비 일정 정리해줘</span></div>`;
   return box;
 }
 
-// 비서별 활동 상태: 대기 / 응답 대기 / 회의 참여 / 지목 / 손들기 · 추후 연결 3인은 기본 '연결 전'
+// 비서별 활동 상태: 대기 / 응답 대기 / 회의 참여 / 지목 / 손들기 · 추후 연결 4인은 기본 '연결 전'
 function renderRoster(data) {
   const statuses = {};
   for (const agent of CORE_AGENTS) statuses[agent] = { state: "idle", label: "대기" };
@@ -330,7 +330,7 @@ function renderRoster(data) {
       if (label) label.textContent = st.label;
       return;
     }
-    // 추후 연결 3인: 상태 배지 대신 이름 아래 작은 메모를 상태에 맞춰 바꾼다
+    // 추후 연결 4인: 상태 배지 대신 이름 아래 작은 메모를 상태에 맞춰 바꾼다
     const note = el.querySelector(".standby-note");
     if (note) {
       note.textContent = st.state === "standby" ? "추후 연결" : st.label;
